@@ -1,0 +1,17 @@
+{
+  "tax_id": "3702",
+  "ncbi": {
+    "genes": 27562,
+    "search_names": 89601,
+    "source": "/Users/luna/Desktop/CRBM/AMAS_proj/Data/ncbi/All_Data.gene_info.gz",
+    "source_size_bytes": 1253135991
+  },
+  "uniprot": {
+    "proteins": 16421,
+    "search_names": 123401,
+    "source_url": "https://rest.uniprot.org/uniprotkb/search?query=organism_id%3A3702%20AND%20reviewed%3Atrue",
+    "source_fields": "accession,gene_primary,gene_names,protein_name,xref_geneid",
+    "entries_with_geneid_aliases": 15733,
+    "pages": 33
+  }
+}
