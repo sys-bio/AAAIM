@@ -97,12 +97,16 @@ def _json_safe(value):
 
 
 def run(model_id: str, condition: str, *, validation: bool = False,
-        source_fidelity: bool = False, repeat_id: int | None = None) -> None:
+        source_fidelity: bool = False, repeat_id: int | None = None,
+        output_tag: str | None = None, top_k: int = RETRIEVAL_TOP_K,
+        n_return: int = FINAL_N_RETURN, context_ranking: bool = False,
+        force_ranking: bool = False, ranking_chunk_size: int | None = None,
+        message: str = "") -> None:
     config = MODEL_CONFIGS[model_id]
     output_dir = OUTPUT_ROOT / model_id
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_name = (f"{condition}_source_fidelity" if source_fidelity else
-                   f"{condition}_validation" if validation else condition)
+    output_name = output_tag or (f"{condition}_source_fidelity" if source_fidelity else
+                                 f"{condition}_validation" if validation else condition)
     if repeat_id is not None:
         output_name += f"_repeat{repeat_id:02d}"
     output_prefix = output_dir / output_name
@@ -114,8 +118,8 @@ def run(model_id: str, condition: str, *, validation: bool = False,
         model_file=str(HERE / f"{model_id}.xml"),
         llm_model=LLM_MODEL,
         method="direct",
-        top_k=RETRIEVAL_TOP_K,
-        n_return=FINAL_N_RETURN,
+        top_k=top_k,
+        n_return=n_return,
         max_entities=max_entities,
         entity_type=config["entity_type"],
         database=config["database"],
@@ -132,6 +136,10 @@ def run(model_id: str, condition: str, *, validation: bool = False,
         validation=validation,
         source_fidelity=source_fidelity,
         audit_to=str(output_dir / f"{output_name}_trace.json"),
+        context_ranking=context_ranking,
+        force_ranking=force_ranking,
+        ranking_chunk_size=ranking_chunk_size,
+        message=message,
     )
     metadata = {
         "model": model_id,
@@ -139,8 +147,8 @@ def run(model_id: str, condition: str, *, validation: bool = False,
         "configuration": {
             "llm_model": LLM_MODEL,
             "method": "direct",
-            "top_k": RETRIEVAL_TOP_K,
-            "n_return": FINAL_N_RETURN,
+            "top_k": top_k,
+            "n_return": n_return,
             "max_entities": max_entities,
             "entity_type": config["entity_type"],
             "database": config["database"],
@@ -149,6 +157,10 @@ def run(model_id: str, condition: str, *, validation: bool = False,
             "validation": validation,
             "source_fidelity": source_fidelity,
             "repeat_id": repeat_id,
+            "context_ranking": context_ranking,
+            "force_ranking": force_ranking,
+            "ranking_chunk_size": ranking_chunk_size,
+            "model_message": message,
         },
         "metrics": result.metrics,
     }

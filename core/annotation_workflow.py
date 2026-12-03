@@ -51,6 +51,7 @@ from utils.constants import (
     get_database_for_entity_type,
 )
 from core.model_info import (
+    build_antimony_reaction_index,
     extract_model_info,
     find_reactions_with_kegg_annotations,
     find_species_with_annotations_and_qualifiers,
@@ -547,11 +548,11 @@ def _search_with_entity_type_validation(
     validation_events: Optional[List[Dict[str, Any]]] = None,
     component_id: str = "",
 ) -> Tuple[List[Recommendation], str, str]:
-    """Search allowed databases and conservatively correct a weak LLM route.
+    """Search the selected type and record stronger cross-database suggestions.
 
-    The LLM-selected database wins ties. An alternative route is accepted only
-    when its top retrieval score is 1.0 and strictly exceeds the selected
-    route's score.
+    Retrieval scores describe name matches; they do not establish whether an
+    SBML species is a gene, protein, or chemical. Preserve the normalized type
+    and leave alternatives in the validation trace for author review.
     """
     by_database: Dict[str, List[Recommendation]] = {}
     for database in allowed_names:
@@ -566,7 +567,6 @@ def _search_with_entity_type_validation(
             model_type,
         )
 
-    selected_database = primary_database
     selected_rec = _recommendation_for(by_database.get(primary_database, []), species_id)
     selected_score = _top_match_score(selected_rec)
     for database in allowed_names:
@@ -574,29 +574,24 @@ def _search_with_entity_type_validation(
             continue
         alternative_rec = _recommendation_for(by_database[database], species_id)
         alternative_score = _top_match_score(alternative_rec)
-        if alternative_score >= 1.0 - 1e-12 and alternative_score > selected_score + 1e-12:
-            selected_database = database
-            selected_rec = alternative_rec
-            selected_score = alternative_score
-
-    if selected_database != primary_database and validation_events is not None:
-        validation_events.append(
-            {
-                "kind": "entity_type_route_correction",
+        if (
+            validation_events is not None
+            and alternative_score >= 1.0 - 1e-12
+            and alternative_score > selected_score + 1e-12
+        ):
+            validation_events.append({
+                "kind": "entity_type_route_suggestion",
                 "species_id": species_id,
                 "component_id": component_id,
-                "from_database": primary_database,
-                "from_type": DATABASE_ENTITY_TYPES.get(primary_database, "unknown"),
-                "from_top": _top_candidate_summary(
-                    _recommendation_for(by_database.get(primary_database, []), species_id)
-                ),
-                "to_database": selected_database,
-                "to_type": DATABASE_ENTITY_TYPES.get(selected_database, "unknown"),
-                "to_top": _top_candidate_summary(selected_rec),
-            }
-        )
-    return by_database[selected_database], selected_database, DATABASE_ENTITY_TYPES.get(
-        selected_database, "unknown"
+                "selected_database": primary_database,
+                "selected_type": DATABASE_ENTITY_TYPES.get(primary_database, "unknown"),
+                "selected_top": _top_candidate_summary(selected_rec),
+                "suggested_database": database,
+                "suggested_type": DATABASE_ENTITY_TYPES.get(database, "unknown"),
+                "suggested_top": _top_candidate_summary(alternative_rec),
+            })
+    return by_database[primary_database], primary_database, DATABASE_ENTITY_TYPES.get(
+        primary_database, "unknown"
     )
 
 
@@ -1404,7 +1399,10 @@ def _ranking_units(work_df: pd.DataFrame) -> List[Tuple[str, pd.DataFrame]]:
 
 
 def _refresh_update_actions(df: pd.DataFrame) -> pd.DataFrame:
-    """Mark the selected top identity in every species/component as addable."""
+    """Mark the selected top identity in every species/component as proposed.
+
+    ``match_score`` remains visible for review but never vetoes a ranked ID.
+    """
     if df.empty or "update_annotation" not in df.columns:
         return df
     out = df.copy()
@@ -1416,8 +1414,6 @@ def _refresh_update_actions(df: pd.DataFrame) -> pd.DataFrame:
         eligible = rows["annotation"].astype(str).str.strip() != ""
         if "identity_rank" in rows.columns:
             eligible &= pd.to_numeric(rows["identity_rank"], errors="coerce") == 1
-        if "match_score" in rows.columns:
-            eligible &= pd.to_numeric(rows["match_score"], errors="coerce") > 0.5
         indexes = rows.index[eligible & (rows["status"] == "predicted only")]
         out.loc[indexes, "update_annotation"] = "add"
     return out
@@ -1477,6 +1473,18 @@ def _parse_ranked_id_lines(response_text: Optional[str]) -> Dict[str, List[str]]
     return parsed
 
 
+def _reaction_lines_by_species(model_file: str, species_ids: Sequence[str]) -> Dict[str, str]:
+    """Reaction equations that mention each species, in model order."""
+    wanted = {str(sid).split("|", 1)[0] for sid in species_ids if str(sid).strip()}
+    if not wanted or not str(model_file or "").strip():
+        return {}
+    grouped: Dict[str, List[str]] = {sid: [] for sid in wanted}
+    for _rid, reaction_str, ids_in_reaction in build_antimony_reaction_index(model_file):
+        for sid in wanted.intersection(ids_in_reaction):
+            grouped[sid].append(reaction_str)
+    return {sid: "\n".join(rows) for sid, rows in grouped.items() if rows}
+
+
 def _species_ranking_context(species_id: str, sub_df: pd.DataFrame) -> str:
     display = ""
     curated = ""
@@ -1508,6 +1516,8 @@ def rank_species_annotations_with_llm(
     validation: bool = False,
     validation_events: Optional[List[Dict[str, Any]]] = None,
     source_fidelity: bool = False,
+    context_ranking: bool = False,
+    force_ranking: bool = False,
 ) -> pd.DataFrame:
     """Re-rank biological identities and keep at most *n_return* per unit.
 
@@ -1515,7 +1525,9 @@ def rank_species_annotations_with_llm(
     Taxon-specific accessions and equal-score accessions within one taxon stay
     together when they share a biological identity. Thus ``n_return`` limits
     identity ranks, not accession rows. Units with ``n_return`` or fewer
-    identities are left as-is; all remaining units are ranked in one LLM call.
+    identities are left as-is unless ``force_ranking`` is set; all remaining
+    units are ranked in one LLM call. Forced ranking lets the LLM abstain even
+    when retrieval found only one possible identity.
     """
     if recommendations_df.empty or "annotation" not in recommendations_df.columns:
         return recommendations_df
@@ -1554,7 +1566,7 @@ def rank_species_annotations_with_llm(
                     continue
         choices = _build_species_annotation_choices(sub)
         choice_lines = [line for line in choices.splitlines() if line.strip()]
-        if not choice_lines or len(choice_lines) <= n_return:
+        if not choice_lines or (len(choice_lines) <= n_return and not force_ranking):
             ranked_by_unit[unit_id] = sub
             continue
         representative_to_identity: Dict[str, str] = {}
@@ -1580,13 +1592,25 @@ def rank_species_annotations_with_llm(
             "a free acid is not an ACP-bound metabolite. When an exact source-name "
             "candidate remains ambiguous, use formula and charge where available."
         )
+        reaction_lines = (
+            _reaction_lines_by_species(model_file, [sid for sid, *_rest in to_rank])
+            if context_ranking else {}
+        )
+
+        def _ranking_entity_block(sid: str, sub: pd.DataFrame, choices: str) -> str:
+            block = _species_ranking_context(sid, sub)
+            reactions = reaction_lines.get(str(sid).split("|", 1)[0], "")
+            if reactions:
+                block += f"\nReactions:\n{reactions}"
+            if (
+                source_fidelity and chemical_rank_units
+                and len(chemical_rank_units) != len(to_rank) and sid in chemical_rank_units
+            ):
+                block += f"\nChemical source-label guidance: {chemical_guidance}"
+            return f"{block}\n{choices}"
+
         entities = "\n\n".join(
-            f"{_species_ranking_context(sid, sub)}"
-            + (f"\nChemical source-label guidance: {chemical_guidance}"
-               if source_fidelity and chemical_rank_units
-               and len(chemical_rank_units) != len(to_rank)
-               and sid in chemical_rank_units else "")
-            + f"\n{choices}"
+            _ranking_entity_block(sid, sub, choices)
             for sid, sub, choices, _identity_map in to_rank
         )
         if validation:
@@ -1748,6 +1772,9 @@ def annotate_single_model(
     audit_to: Optional[str] = None,
     species_ids: Optional[Sequence[str]] = None,
     context: bool = True,
+    context_ranking: bool = False,
+    force_ranking: bool = False,
+    ranking_chunk_size: Optional[int] = None,
     predict_qualifiers: bool = False,
     effort: str = "low",
     evaluate_candidates: bool = False,
@@ -1817,6 +1844,12 @@ def annotate_single_model(
             in the model. ``max_entities`` then limits that subset.
         context: If True, include model name, reactions, and notes in the
             name-normalization prompt. If False, use display names only.
+        context_ranking: If True, include each species' reaction equations in
+            the identity-ranking prompt. Default False keeps the previous prompt.
+        force_ranking: Ask the ranking LLM to assess candidate support even
+            when the retrieval pool fits within ``n_return``. Default False.
+        ranking_chunk_size: Maximum number of species per ranking call. When
+            omitted, rank all species in one call as before.
         predict_qualifiers: Assess support for selected identities, then run a
             separate automatic qualifier task for supported rows. Off by default
             for existing workflows.
@@ -2399,22 +2432,45 @@ def annotate_single_model(
                 recommendations_df[audit_columns].fillna("").to_dict("records")
             )
 
-        if top_k > n_return:
+        if top_k > n_return or force_ranking:
             logger.info(">>>Step 6: Ranking species candidates with LLM...<<<")
             rank_start = time.time()
-            ranked_df = rank_species_annotations_with_llm(
-                model_file,
-                recommendations_df,
-                llm_model=llm_model,
-                n_return=n_return,
-                model_notes=_notes_plus_message(
-                    (model_info or {}).get("model_notes", ""), message
-                ),
-                max_completion_tokens=max_completion_tokens,
-                usage_callback=llm_usage_records.append,
-                validation=validation,
-                validation_events=validation_events,
-                source_fidelity=source_fidelity,
+            if ranking_chunk_size is not None and ranking_chunk_size < 1:
+                raise ValueError("ranking_chunk_size must be positive")
+            ranking_ids = [
+                sid for sid in recommendations_df["id"].drop_duplicates().tolist()
+                if sid != "Reason:"
+            ]
+            ranking_batches = (
+                [ranking_ids[i:i + ranking_chunk_size]
+                 for i in range(0, len(ranking_ids), ranking_chunk_size)]
+                if ranking_chunk_size else [ranking_ids]
+            )
+            ranked_parts = []
+            for batch_number, batch_ids in enumerate(ranking_batches):
+                batch_df = recommendations_df[
+                    recommendations_df["id"].isin(batch_ids)
+                    | ((recommendations_df["id"] == "Reason:") & (batch_number == 0))
+                ]
+                ranked_parts.append(rank_species_annotations_with_llm(
+                    model_file,
+                    batch_df,
+                    llm_model=llm_model,
+                    n_return=n_return,
+                    model_notes=_notes_plus_message(
+                        (model_info or {}).get("model_notes", ""), message
+                    ),
+                    max_completion_tokens=max_completion_tokens,
+                    usage_callback=llm_usage_records.append,
+                    validation=validation,
+                    validation_events=validation_events,
+                    source_fidelity=source_fidelity,
+                    context_ranking=context_ranking,
+                    force_ranking=force_ranking,
+                ))
+            ranked_df = (
+                pd.concat(ranked_parts, ignore_index=True)
+                if ranked_parts else recommendations_df.iloc[0:0].copy()
             )
             llm_time += time.time() - rank_start
             if not ranked_df.empty:
@@ -2723,7 +2779,7 @@ def _generate_recommendation_table(model_file: str,
                 retrieval_identity_rank = candidate_value(
                     rec.candidate_identity_ranks, i, i + 1,
                 )
-                if retrieval_identity_rank == 1 and match_score > 0.5:
+                if retrieval_identity_rank == 1:
                     update_action = 'add'
                 else:
                     update_action = 'ignore'

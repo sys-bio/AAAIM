@@ -74,7 +74,7 @@ def test_generic_formula_is_inconclusive():
     assert _formula_counter("C6H11O2SR") is None
 
 
-def test_cross_database_validation_corrects_egf_route():
+def test_cross_database_validation_suggests_without_overwriting_egf_route():
     events = []
     recommendations, database, entity_type = _search_with_entity_type_validation(
         "egf_component",
@@ -87,11 +87,41 @@ def test_cross_database_validation_corrects_egf_route():
         validation_events=events,
     )
 
+    assert database == "chebi"
+    assert entity_type == "chemical"
+    assert recommendations[0].candidates == ["140739"]
+    assert events[0]["kind"] == "entity_type_route_suggestion"
+    assert events[0]["selected_top"]["candidate"] == "140739"
+    assert events[0]["suggested_top"]["candidate"] == "P01133"
+
+
+def test_cross_database_validation_preserves_bmal_protein_type():
+    events = []
+    recommendations, database, entity_type = _search_with_entity_type_validation(
+        "BMAL", {"BMAL": ["BMAL1", "ARNTL", "MOP3"]},
+        "uniprot", ["uniprot", "ncbigene"], "direct", 3,
+        tax_id="10090", validation_events=events,
+    )
     assert database == "uniprot"
     assert entity_type == "protein"
-    assert recommendations[0].candidates == ["P01133"]
-    assert events[0]["from_top"]["candidate"] == "140739"
-    assert events[0]["to_top"]["candidate"] == "P01133"
+    assert recommendations[0].candidates[0] == "Q9WTL8"
+    assert any(event["kind"] == "entity_type_route_suggestion"
+               and event["suggested_top"]["candidate"] == "11865"
+               for event in events)
+
+
+def test_low_match_score_does_not_veto_ranked_candidate():
+    from core.annotation_workflow import _generate_recommendation_table, _refresh_update_actions
+    from core.data_types import Recommendation
+
+    rec = Recommendation("drug", ["losartan", "Cozaar"], ["6541"], ["losartan"], [0.25])
+    table = _generate_recommendation_table(
+        "drug.xml", [rec], {}, {"display_names": {"drug": "losartan"}},
+        entity_type="chemical", database="chebi",
+    )
+    assert table.loc[0, "match_score"] == 0.25
+    assert table.loc[0, "update_annotation"] == "add"
+    assert _refresh_update_actions(table).loc[0, "update_annotation"] == "add"
 
 
 def test_formula_and_charge_validation_selects_acetate():

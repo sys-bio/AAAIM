@@ -82,7 +82,7 @@ Set `annotate` to choose what to annotate:
 - **Metrics**: Accuracy is NA when no existing annotations available
 - **Large Models**: Automatically splits models with >50 species into chunks to avoid LLM context limits
 
-Species annotation uses two size knobs. `top_k` is the number of biological identities retained by direct/RAG retrieval per ordinary species or per parsed complex component (default 3). `n_return` is the number of identities retained by the final LLM ranking (default 3). Taxon-specific accessions belonging to one identity do not consume additional identity slots. Synonym generation is fixed at 3 and is not controlled by either parameter. The LLM ranking step runs only when a unit has more identities than `n_return`, and all such units are ranked in one LLM call. For example, `top_k=3, n_return=1` retrieves three identities and reports the top identity; a three-component complex reports one identity for each component. Reactions retain their existing candidate-based interpretation of these parameters.
+Species annotation uses two size knobs. `top_k` is the number of biological identities retained by direct/RAG retrieval per ordinary species or per parsed complex component (default 3). `n_return` is the number of identities retained by the final LLM ranking (default 3). Taxon-specific accessions belonging to one identity do not consume additional identity slots. Synonym generation is fixed at 3 and is not controlled by either parameter. By default, the LLM ranking step runs only when a unit has more identities than `n_return`; `force_ranking=True` asks it to assess smaller pools too, including whether to abstain. `ranking_chunk_size` limits the number of species in one ranking request. For example, `top_k=6, n_return=3` retrieves six identities and reports up to three after ranking; a three-component complex reports up to three identities for each component. Reactions retain their existing candidate-based interpretation of these parameters.
 
 **What species ranking sees.** For each unit that needs ranking, the LLM
 receives the original SBML species ID and display name; generated curated names
@@ -90,8 +90,9 @@ or synonyms, if present; a complex component name and type, if applicable; and
 one representative ID and database label for each retrieved biological
 identity. The representative's entry also lists other grouped accession IDs
 and labels and their taxonomy IDs. Model notes and the optional `message` are
-included. The ranking prompt does **not** include reaction context, numerical
-match scores, or the retrieval/final rank columns. When `source_fidelity=True`,
+included. With `context_ranking=True`, it also includes reactions involving
+the species. The ranking prompt does **not** include numerical match scores or
+the retrieval/final rank columns. When `source_fidelity=True`,
 chemical ranking also gets source-name guidance. `context=False` controls the
 earlier name-normalization prompt; it does not remove model notes from ranking.
 Identity support is assessed after this selection and before qualifier choice
@@ -620,6 +621,12 @@ it must choose from retrieved IDs. This is not an independent validation of
 entity type or molecular identity; cross-database matching and FBC chemistry
 checks supply separate evidence before ranking. The validation mode applies
 to species annotation, not the reaction ranking method.
+
+Cross-database lexical matches are recorded as type-route suggestions in the
+validation trace. They do not replace the type selected during name
+normalization. `match_score` is retained as a retrieval diagnostic and never
+vetoes a ranked identity. `update_annotation="add"` identifies the top-ranked
+proposal; it is not an author-approved identity or an automatic SBML edit.
 
 Cross-taxon identity grouping uses exact normalized canonical labels, not fuzzy
 symbol similarity. This keeps ortholog labels together while preventing distinct

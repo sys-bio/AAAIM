@@ -1,6 +1,7 @@
 """Parser and per-component routing for auto-type complexes."""
 
 from unittest.mock import patch
+import pytest
 
 from core.annotation_workflow import (
     _generate_recommendation_table,
@@ -14,6 +15,14 @@ from core.data_types import Recommendation
 from core.llm_interface import parse_llm_response, parse_typed_components
 from utils.constants import DatabaseID, EntityType
 import pandas as pd
+
+
+@pytest.fixture(autouse=True)
+def isolate_reference_cache():
+    """Mock taxon dictionaries must not leak into later evaluation tests."""
+    database_search._NORMALIZED_TAXON_NAMES_CACHE.clear()
+    yield
+    database_search._NORMALIZED_TAXON_NAMES_CACHE.clear()
 
 
 def test_parse_typed_complex_line():
@@ -243,7 +252,7 @@ def test_direct_top_k_limits_identity_before_taxon(monkeypatch):
         "h_wrong": "RNASE3", "m_wrong": "Ear1",
     }
     monkeypatch.setattr(database_search, "load_ncbigene_names_dict", lambda tax_id=None: names[str(tax_id)])
-    monkeypatch.setattr(database_search, "load_ncbigene_label_dict", lambda: labels)
+    monkeypatch.setattr(database_search, "load_ncbigene_label_dict", lambda tax_id=None: labels)
     database_search._NORMALIZED_TAXON_NAMES_CACHE.clear()
     rec = get_species_recommendations_direct(
         ["x"], {"x": ["RAF1"]}, database="ncbigene",
@@ -261,7 +270,7 @@ def test_skipped_tax_id_returns_human_and_mouse(monkeypatch, capsys):
     }
     labels = {"P00533": "EGFR_HUMAN", "Q01279": "EGFR_MOUSE"}
     monkeypatch.setattr(database_search, "load_ncbigene_names_dict", lambda tax_id=None: names[str(tax_id)])
-    monkeypatch.setattr(database_search, "load_ncbigene_label_dict", lambda: labels)
+    monkeypatch.setattr(database_search, "load_ncbigene_label_dict", lambda tax_id=None: labels)
     database_search._NORMALIZED_TAXON_NAMES_CACHE.clear()
     rec = get_species_recommendations_direct(
         ["x"], {"x": ["EGFR"]}, database="ncbigene", tax_id=None, top_k=1,
@@ -293,7 +302,7 @@ def test_similar_explicit_gene_symbols_are_not_merged(monkeypatch):
         "h_pdk1": "PDK1", "m_pdk1": "Pdk1",
     }
     monkeypatch.setattr(database_search, "load_ncbigene_names_dict", lambda tax_id=None: names[str(tax_id)])
-    monkeypatch.setattr(database_search, "load_ncbigene_label_dict", lambda: labels)
+    monkeypatch.setattr(database_search, "load_ncbigene_label_dict", lambda tax_id=None: labels)
     database_search._NORMALIZED_TAXON_NAMES_CACHE.clear()
     rec = get_species_recommendations_direct(
         ["x"], {"x": ["PDPK1", "PDK1"]}, database="ncbigene",

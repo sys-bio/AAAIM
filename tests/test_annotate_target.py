@@ -111,6 +111,38 @@ def test_rank_species_skips_llm_when_pool_fits_n_return():
     assert list(out["annotation"]) == ["CHEBI:4167", "CHEBI:17234", "CHEBI:42758"]
 
 
+def test_force_ranking_checks_single_candidate():
+    df = pd.DataFrame([{
+        "id": "s1", "display_name": "ambiguous", "curated_name": "ambiguous",
+        "annotation": "CHEBI:1", "annotation_label": "generic candidate",
+        "identity": "generic candidate", "status": "predicted only",
+        "update_annotation": "add", "identity_rank": 1, "match_score": 0.1,
+    }])
+    with patch("core.annotation_workflow.query_llm", return_value="s1: UNK") as mock_llm:
+        out = rank_species_annotations_with_llm(
+            "dummy.xml", df, n_return=3, force_ranking=True
+        )
+    mock_llm.assert_called_once()
+    assert out.empty
+
+
+def test_ranking_keeps_low_score_choice_as_proposal():
+    df = pd.DataFrame([
+        {"id": "s1", "display_name": "drug", "curated_name": "drug",
+         "annotation": "CHEBI:1", "annotation_label": "first", "identity": "first",
+         "status": "predicted only", "update_annotation": "add",
+         "identity_rank": 1, "match_score": 0.2},
+        {"id": "s1", "display_name": "drug", "curated_name": "drug",
+         "annotation": "CHEBI:2", "annotation_label": "second", "identity": "second",
+         "status": "predicted only", "update_annotation": "ignore",
+         "identity_rank": 2, "match_score": 0.1},
+    ])
+    with patch("core.annotation_workflow.query_llm", return_value="s1: CHEBI:2"):
+        out = rank_species_annotations_with_llm("dummy.xml", df, n_return=1)
+    assert list(out["annotation"]) == ["CHEBI:2"]
+    assert list(out["update_annotation"]) == ["add"]
+
+
 def test_rank_species_uses_retrieval_top1_when_llm_response_is_empty():
     df = pd.DataFrame([
         {"id": "s1", "annotation": "CHEBI:1", "annotation_label": "first", "identity": "CHEBI:1"},
@@ -161,6 +193,29 @@ def test_rank_preserves_comment_on_first_row():
     assert list(out["comment"]) == ["mapped from display names", ""]
 
 
+def test_context_ranking_puts_reaction_lines_in_prompt():
+    df = pd.DataFrame([
+        {"id": "NAD", "display_name": "", "curated_name": "NAD+, NAD",
+         "type": "chemical", "annotation": "CHEBI:13389", "annotation_label": "NAD"},
+        {"id": "NAD", "display_name": "", "curated_name": "NAD+, NAD",
+         "type": "chemical", "annotation": "CHEBI:15846", "annotation_label": "NAD(+)"},
+    ])
+    index = [("v9", "MAL + NAD -> OA + NADH", {"MAL", "NAD", "OA", "NADH"})]
+    with patch("core.annotation_workflow.build_antimony_reaction_index", return_value=index), \
+         patch("core.annotation_workflow.query_llm", return_value="NAD: CHEBI:15846") as mock_llm:
+        out = rank_species_annotations_with_llm(
+            "dummy.xml", df, n_return=1, context_ranking=True
+        )
+    prompt = mock_llm.call_args[0][0]
+    assert "Reactions:\nMAL + NAD -> OA + NADH" in prompt
+    assert list(out["annotation"]) == ["CHEBI:15846"]
+    with patch("core.annotation_workflow.build_antimony_reaction_index") as mock_index, \
+         patch("core.annotation_workflow.query_llm", return_value="NAD: CHEBI:13389") as mock_off:
+        rank_species_annotations_with_llm("dummy.xml", df, n_return=1)
+    mock_index.assert_not_called()
+    assert "Reactions:" not in mock_off.call_args[0][0]
+
+
 def test_format_prompt_includes_message():
     from core.model_info import format_prompt, get_all_species_ids
     ids = get_all_species_ids(str(MODEL_190))[:1]
@@ -185,6 +240,7 @@ if __name__ == "__main__":
     test_chebi_rows_filters_reason_and_non_chebi()
     test_species_recommendations_from_model_and_csv()
     test_parse_ranked_id_lines()
+    test_context_ranking_puts_reaction_lines_in_prompt()
     test_rank_species_annotations_keeps_n_return_in_llm_order()
     test_rank_species_skips_llm_when_pool_fits_n_return()
     test_reason_comment_once_per_chunk()
