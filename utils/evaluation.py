@@ -839,7 +839,10 @@ def evaluate_single_model(model_file: str,
                          source_fidelity: bool = False,
                          max_completion_tokens: int = None,
                          message: str = "",
-                         uniprot_reference_dir: str = None) -> Optional[pd.DataFrame]:
+                         uniprot_reference_dir: str = None,
+                         context_ranking: bool = False,
+                         force_ranking: bool = False,
+                         ranking_chunk_size: int = None) -> Optional[pd.DataFrame]:
     """
     Score one model by annotating species that already have database IDs.
 
@@ -905,6 +908,9 @@ def evaluate_single_model(model_file: str,
                 source_fidelity=source_fidelity,
                 species_ids=species_ids,
                 context=context,
+                context_ranking=context_ranking,
+                force_ranking=force_ranking,
+                ranking_chunk_size=ranking_chunk_size,
             )
         if not isinstance(metrics, dict) or metrics.get("error"):
             print(f"Failed to evaluate {model_name}: {(metrics or {}).get('error', 'no result')}")
@@ -966,7 +972,10 @@ def evaluate_models_in_folder(model_dir: str,
                              source_fidelity: bool = False,
                              max_completion_tokens: int = None,
                              message: str = "",
-                             uniprot_reference_dir: str = None) -> pd.DataFrame:
+                             uniprot_reference_dir: str = None,
+                             context_ranking: bool = False,
+                             force_ranking: bool = False,
+                             ranking_chunk_size: int = None) -> pd.DataFrame:
     """
     Generate species evaluation statistics for multiple models in a directory.
     
@@ -1001,6 +1010,9 @@ def evaluate_models_in_folder(model_dir: str,
         message: Optional note included in LLM prompts.
         uniprot_reference_dir: Optional directory of alternate UniProt direct-search
             dictionaries. This changes candidate retrieval, not the gold labels.
+        context_ranking: Include each species' reactions in the final ranking prompt.
+        force_ranking: Rank even when the candidate pool fits within n_return.
+        ranking_chunk_size: Maximum number of species in one ranking request.
         
     Returns:
         Combined DataFrame with all evaluation results
@@ -1113,6 +1125,9 @@ def evaluate_models_in_folder(model_dir: str,
             f.write(f"max_completion_tokens: {max_completion_tokens}\n")
             f.write(f"message: {message}\n")
             f.write(f"uniprot_reference_dir: {uniprot_reference_dir}\n")
+            f.write(f"context_ranking: {context_ranking}\n")
+            f.write(f"force_ranking: {force_ranking}\n")
+            f.write(f"ranking_chunk_size: {ranking_chunk_size}\n")
             f.write(f"\nTimestamp: {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
         
         print(f"Saved configuration to {config_file}")
@@ -1165,6 +1180,9 @@ def evaluate_models_in_folder(model_dir: str,
             max_completion_tokens=max_completion_tokens,
             message=message,
             uniprot_reference_dir=uniprot_reference_dir,
+            context_ranking=context_ranking,
+            force_ranking=force_ranking,
+            ranking_chunk_size=ranking_chunk_size,
         )
         
         if result_df is not None:

@@ -20,33 +20,102 @@ gold ID is introduced.
 ## Run
 
 Use the project's Python 3.12 `aaaim` environment and an `OPENAI_API_KEY`.
-From the AAAIM repository root:
-
-```bash
-/opt/miniconda3/envs/aaaim/bin/python benchmark/scripts/run_human_uniprot_reference_comparison.py --arm both
-```
-
-Or run the arms separately in Python, with a shared new output directory:
+From the AAAIM repository root, call `evaluate_models_in_folder` directly
+for each arm. Keep every argument the same except the output names and
+`uniprot_reference_dir`:
 
 ```python
+from datetime import datetime
 from pathlib import Path
-from benchmark.scripts.run_human_uniprot_reference_comparison import (
-    run_baseline, run_alias_enriched, compare_results,
+from utils.evaluation import evaluate_models_in_folder, print_evaluation_results
+
+stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+root = Path("/Users/luna/Desktop/CRBM/AMAS_proj/AAAIM")
+model_dir = "/Users/luna/Desktop/CRBM/AMAS_proj/Models/BioModels_251106"
+output_dir = str(root / "tests/results" / f"human_uniprot_reference_{stamp}") + "/"
+alias_dir = str(root / "data/uniprot/human_alias_enriched")
+
+baseline_df = evaluate_models_in_folder(
+    model_dir=model_dir,
+    num_models="all",
+    llm_model="gpt-5-mini-2025-08-07",
+    method="direct",
+    top_k=10,
+    n_return=3,
+    max_entities=None,
+    entity_type="protein",
+    database="uniprot",
+    model_type="default",
+    save_llm_results=True,
+    save_llm_results_folder=f"gpt-5-mini-2025-08-07/protein/{stamp}_baseline",
+    output_dir=output_dir,
+    output_file="human_uniprot_baseline.csv",
+    start_at=1,
+    verbose=False,
+    tax_id=9606,
+    tax_dict_file=None,
+    bqbiol_qualifiers=None,
+    chunk_size=50,
+    max_try=1,
+    rate_limit_rpm=10,
+    context=True,
+    validation=True,
+    source_fidelity=False,
+    max_completion_tokens=None,
+    message="",
+    uniprot_reference_dir=None,
+    context_ranking=False,
+    force_ranking=False,
+    ranking_chunk_size=50,
 )
 
-out = Path("tests/results/human_uniprot_reference_my_run")
-baseline_csv = run_baseline(out)
-alias_csv = run_alias_enriched(out)
-summary = compare_results(baseline_csv, alias_csv, out / "comparison.json")
+alias_df = evaluate_models_in_folder(
+    model_dir=model_dir,
+    num_models="all",
+    llm_model="gpt-5-mini-2025-08-07",
+    method="direct",
+    top_k=10,
+    n_return=3,
+    max_entities=None,
+    entity_type="protein",
+    database="uniprot",
+    model_type="default",
+    save_llm_results=True,
+    save_llm_results_folder=f"gpt-5-mini-2025-08-07/protein/{stamp}_alias_enriched",
+    output_dir=output_dir,
+    output_file="human_uniprot_alias_enriched.csv",
+    start_at=1,
+    verbose=False,
+    tax_id=9606,
+    tax_dict_file=None,
+    bqbiol_qualifiers=None,
+    chunk_size=50,
+    max_try=1,
+    rate_limit_rpm=10,
+    context=True,
+    validation=True,
+    source_fidelity=False,
+    max_completion_tokens=None,
+    message="",
+    uniprot_reference_dir=alias_dir,
+    context_ranking=False,
+    force_ranking=False,
+    ranking_chunk_size=50,
+)
+
+for filename in ("human_uniprot_baseline.csv", "human_uniprot_alias_enriched.csv"):
+    csv_path = output_dir + filename
+    print_evaluation_results(csv_path, bqbiol_qualifiers=["is", "isVersionOf"])
+    print_evaluation_results(csv_path, bqbiol_qualifiers=["hasPart"])
 ```
 
 Each arm uses direct retrieval with `top_k=10`, final LLM ranking with
 `n_return=3`, `validation=True`, `entity_type="protein"`, and `tax_id=9606`.
 Reaction-aware ranking and forced ranking retain their default `False` values.
+Both name normalization and final ranking use batches of at most 50 species.
 The evaluator scores existing human UniProt annotations, including the
 manuscript's `is`/`isVersionOf` and `hasPart` cohorts, rather than every species
-in all 1,075 files. It prints both cohort summaries and writes the full
-per-species CSV and `comparison.json`.
+in all 1,075 files. Each call writes its full per-species CSV and configuration.
 
 This protocol differs from the manuscript's older direct top-10 condition,
 which skipped final LLM ranking and validation. Since GPT-5 mini may vary

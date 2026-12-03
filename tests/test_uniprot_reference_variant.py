@@ -90,6 +90,9 @@ def test_evaluate_single_model_passes_reference_to_annotation(tmp_path, monkeypa
 
     def fake_annotate(_model_file, **_kwargs):
         assert database_search.load_uniprot_names_dict(9606)["new alias"] == ["P1"]
+        assert _kwargs["context_ranking"] is True
+        assert _kwargs["force_ranking"] is True
+        assert _kwargs["ranking_chunk_size"] == 7
         return pd.DataFrame(), {}
 
     monkeypatch.setattr(evaluation, "annotate_model", fake_annotate)
@@ -100,6 +103,7 @@ def test_evaluate_single_model_passes_reference_to_annotation(tmp_path, monkeypa
         str(tmp_path / "m.xml"), entity_type="protein", database="uniprot",
         tax_id=9606, output_dir=str(tmp_path), verbose=False,
         uniprot_reference_dir=str(reference_dir),
+        context_ranking=True, force_ranking=True, ranking_chunk_size=7,
     )
     assert result["checked"].tolist() == [True]
 
@@ -110,3 +114,22 @@ def test_folder_evaluator_checks_reference_files_before_batch(tmp_path):
             model_dir=str(tmp_path), entity_type="protein", database="uniprot",
             tax_id=9606, uniprot_reference_dir=str(tmp_path),
         )
+
+
+def test_folder_evaluator_forwards_explicit_ranking_settings(tmp_path, monkeypatch):
+    (tmp_path / "m.xml").write_text("<sbml/>")
+
+    def fake_evaluate_single_model(**kwargs):
+        assert kwargs["context_ranking"] is False
+        assert kwargs["force_ranking"] is False
+        assert kwargs["ranking_chunk_size"] == 50
+        return pd.DataFrame({"model": ["m.xml"], "species_id": ["s"]})
+
+    monkeypatch.setattr(evaluation, "evaluate_single_model", fake_evaluate_single_model)
+    result = evaluation.evaluate_models_in_folder(
+        model_dir=str(tmp_path), output_dir=str(tmp_path / "results"),
+        entity_type="protein", database="uniprot", tax_id=9606,
+        save_llm_results=False, rate_limit_rpm=0,
+        context_ranking=False, force_ranking=False, ranking_chunk_size=50,
+    )
+    assert result["species_id"].tolist() == ["s"]
