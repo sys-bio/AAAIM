@@ -1,0 +1,26 @@
+{
+  "tax_id": "9606",
+  "comparison": "frozen accession and label universe; added retrieval aliases only",
+  "uniprot_xml": "/Users/luna/Desktop/CRBM/AMAS_proj/Data/uniprot/uniprot_sprot.xml",
+  "uniprot_xml_size_bytes": 8816895206,
+  "ncbi_names_file": "/Users/luna/Desktop/CRBM/AMAS_proj/AAAIM/data/ncbigene/ncbigene2names_tax9606_protein-coding.lzma",
+  "ncbi_names_sha256": "0c031a4ac3fb550e90146c6b96b1a7b7a8ca5679fe66a7f5258a80684e1abdbd",
+  "base_files_sha256": {
+    "names2uniprot_tax9606.lzma": "adf3252deaa97bb4c9d0bd9c96b022d0ef81b258033889233c4e23d606c293a6",
+    "uniprot2names_tax9606.lzma": "0f5f66c2acffe1bc0fed1bc1971192eecc666ea0d8a6543dc8c70a9e8a732e09",
+    "uniprot2label_tax9606.lzma": "4aa3a95c389da60ab1160be5331eab03835fc080f81765c3c55a5decc0a6063b"
+  },
+  "output_files_sha256": {
+    "names2uniprot_tax9606.lzma": "a2830d7a41bad04f4660c4b583cf1d75ab7c0d9c3913628265b81c59b687daef",
+    "uniprot2names_tax9606.lzma": "610baaa65e9b5e0e6f0143b2e2cc71cab7a9201ab395554d402a75bbc96378c6",
+    "uniprot2label_tax9606.lzma": "4aa3a95c389da60ab1160be5331eab03835fc080f81765c3c55a5decc0a6063b"
+  },
+  "frozen_accessions": 20420,
+  "matched_xml_entries": 20420,
+  "entries_with_geneid_xrefs": 19144,
+  "added_aliases": {
+    "gene_cross_reference": 28988
+  },
+  "search_names_after": 137122,
+  "uniprot_xml_sha256": "de8051b739d170f9bdd962a11f255586b6a07c3be3c7c02521d803a8aebaabe0"
+}

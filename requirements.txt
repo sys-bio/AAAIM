@@ -6,6 +6,7 @@ numpy==2.2.2
 rapidfuzz>=3.0.0
 dotenv==0.9.9
 rdflib==7.1.4
+lxml>=5.0.0
 
 # Model parsing and context extraction
 antimony==2.15.0

@@ -12,6 +12,8 @@ import json
 import lzma
 from pathlib import Path
 import sys
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 # Make repo root importable when this module is executed directly (e.g. via debugger)
 # or when the working directory is not the repository root.
@@ -72,12 +74,35 @@ _KEGG_REACTION2NAME_DICT: Optional[Dict[str, str]] = None
 _KEGG2EC_DICT: Optional[Dict[str, Dict[str, List[str]]]] = None
 _KEGG_REACTION_FEATURES_DICT: Optional[Dict[str, Dict[str, Any]]] = None
 _KEGG_PARSED_REACTIONS_DICT: Optional[Dict[str, Dict[str, Any]]] = None
-_NORMALIZED_TAXON_NAMES_CACHE: Dict[Tuple[str, Optional[str]], Dict[str, List[str]]] = {}
+_NORMALIZED_TAXON_NAMES_CACHE: Dict[Tuple[str, Optional[str], Optional[str]], Dict[str, List[str]]] = {}
+_UNIPROT_REFERENCE_DIR: ContextVar[Optional[Path]] = ContextVar(
+    "uniprot_reference_dir", default=None
+)
 
 def get_data_dir() -> Path:
     """Get the path to the AAAIM data directory."""
     current_dir = Path(__file__).parent.parent
     return current_dir / "data"
+
+
+def _uniprot_data_dir() -> Path:
+    return _UNIPROT_REFERENCE_DIR.get() or get_data_dir() / "uniprot"
+
+
+@contextmanager
+def use_uniprot_reference_dir(directory: Optional[str] = None):
+    """Temporarily select alternate UniProt dictionaries for direct retrieval."""
+    if directory is None:
+        yield
+        return
+    path = Path(directory).expanduser().resolve()
+    if not path.is_dir():
+        raise FileNotFoundError(f"UniProt reference directory not found: {path}")
+    token = _UNIPROT_REFERENCE_DIR.set(path)
+    try:
+        yield
+    finally:
+        _UNIPROT_REFERENCE_DIR.reset(token)
 
 def load_chebi_cleannames_dict() -> Dict[str, List[str]]:
     """
@@ -232,7 +257,7 @@ def load_uniprot_names_dict(tax_id: str = None) -> Dict[str, List[str]]:
     global _UNIPROT_NAMES_DICT
 
     # Use a cache key that includes tax_id to handle multiple organisms
-    cache_key = f"uniprot_names_{tax_id or 'combined'}"
+    cache_key = f"uniprot_names_{_uniprot_data_dir()}_{tax_id or 'combined'}"
 
     # Check if we have this specific version cached
     if not hasattr(load_uniprot_names_dict, '_cache'):
@@ -243,10 +268,10 @@ def load_uniprot_names_dict(tax_id: str = None) -> Dict[str, List[str]]:
 
     if tax_id:
         # Load organism-specific file
-        data_file = get_data_dir() / "uniprot" / f"names2uniprot_tax{tax_id}.lzma"
+        data_file = _uniprot_data_dir() / f"names2uniprot_tax{tax_id}.lzma"
     else:
         # Try to load combined file
-        data_file = get_data_dir() / "uniprot" / REF_NAMES2UNIPROT
+        data_file = _uniprot_data_dir() / REF_NAMES2UNIPROT
 
     if not data_file.exists():
         if tax_id:
@@ -280,7 +305,7 @@ def load_uniprot_label_dict(tax_id: Any = None) -> Dict[str, str]:
             labels.update(load_uniprot_label_dict(tax_id=tid))
         return labels
 
-    cache_key = f"uniprot_labels_{tax_id or 'combined'}"
+    cache_key = f"uniprot_labels_{_uniprot_data_dir()}_{tax_id or 'combined'}"
     if not hasattr(load_uniprot_label_dict, "_cache"):
         load_uniprot_label_dict._cache = {}
     if cache_key in load_uniprot_label_dict._cache:
@@ -288,10 +313,10 @@ def load_uniprot_label_dict(tax_id: Any = None) -> Dict[str, str]:
 
     if tax_id:
         # Load organism-specific file
-        data_file = get_data_dir() / "uniprot" / f"uniprot2label_tax{tax_id}.lzma"
+        data_file = _uniprot_data_dir() / f"uniprot2label_tax{tax_id}.lzma"
     else:
         # Try to load combined file
-        data_file = get_data_dir() / "uniprot" / REF_UNIPROT2LABEL
+        data_file = _uniprot_data_dir() / REF_UNIPROT2LABEL
 
     if not data_file.exists():
         if tax_id:
@@ -311,11 +336,12 @@ def _load_uniprot_entry_names(tax_id: str) -> Dict[str, List[str]]:
     if not hasattr(_load_uniprot_entry_names, "_cache"):
         _load_uniprot_entry_names._cache = {}
     cache = _load_uniprot_entry_names._cache
-    if tax_id not in cache:
-        data_file = get_data_dir() / "uniprot" / f"uniprot2names_tax{tax_id}.lzma"
+    cache_key = (str(_uniprot_data_dir()), str(tax_id))
+    if cache_key not in cache:
+        data_file = _uniprot_data_dir() / f"uniprot2names_tax{tax_id}.lzma"
         with lzma.open(data_file, "rb") as handle:
-            cache[tax_id] = pickle.load(handle)
-    return cache[tax_id]
+            cache[cache_key] = pickle.load(handle)
+    return cache[cache_key]
 
 
 def load_chebi2kegg_dict() -> Dict[str, str]:
@@ -1054,7 +1080,10 @@ def _get_taxonomic_recommendations_direct(
     tax_ids = [str(value) if value is not None else None for value in tax_ids]
     normalized_by_taxon: Dict[Optional[str], Dict[str, List[str]]] = {}
     for tid in tax_ids:
-        cache_key = (database, tid)
+        cache_key = (
+            database, tid,
+            str(_uniprot_data_dir()) if database == "uniprot" else None,
+        )
         if cache_key in _NORMALIZED_TAXON_NAMES_CACHE:
             normalized_by_taxon[tid] = _NORMALIZED_TAXON_NAMES_CACHE[cache_key]
             continue
