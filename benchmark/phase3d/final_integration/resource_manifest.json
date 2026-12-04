@@ -1,0 +1,39 @@
+{
+  "identity": {
+    "archive_sha256": "3412a3fa546347d8209ab62ca7ef55fb490e148b5f90c25cf33616328a0d0f53",
+    "manifest_sha256": "cad31482d31112d9ad403c00cb832209f9bf5d2556675dfd1bc6007b11d904b5",
+    "checkpoint_sha256": "292b479edd62b5a4c4ee82a38c2c7b8630c0c37ebb64de53a3315107d715ea74",
+    "tokenizer_sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "tokenizer_config_sha256": "b5764072fe964f1c36e78ae54e3ce4f5c70e21461c0cbd13b3b64ff0d8c056ad",
+    "catalog_sha256": "00acb4de1bbfb1ddae0298a09d218f93eb22241844179439ff34a2912fba046c",
+    "document_template": "phase3-retrieval-document-v1",
+    "device": "cpu",
+    "dtype": "float32",
+    "batch_size": 64,
+    "cpu_threads": 8,
+    "blas_threads": 4,
+    "max_length": 256,
+    "pooling": "cls",
+    "normalization": "l2",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.16.1",
+    "numpy": "2.5.2"
+  },
+  "matrix_sha256": "1f1f9f1f85b26b682c809d33776fdcdf9a4ad1fde11c701c347390a0df57e7ec",
+  "shape": [
+    12312,
+    384
+  ],
+  "seconds": 292.44231690000015,
+  "peak_working_set": 1263919104,
+  "chemical_resources": {
+    "chebi_labels": {
+      "sha256": "e02021b71a0a4b58aedc22c1432a412e1d0f2e44deb82a791b7115d4eed9c4d0"
+    },
+    "chebi_to_kegg": {
+      "sha256": "5fad31bca2b45cdb6017836ac8c313d35f3d83e36db177a7b0b2b9ad2cb4528f"
+    }
+  },
+  "archive_relative_path": "benchmark/dist/aaaim-phase3b-selected-epoch1-inference.zip",
+  "matrix": "_cache/production_documents.npy"
+}

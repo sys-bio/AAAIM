@@ -3,8 +3,10 @@
 AAAIM is an LLM-powered tool that annotates biosimulation models (SBML) with standardized ontology terms from ChEBI, NCBI Gene, UniProt, and KEGG. You can annotate **species**, **reactions**, or **both**.
 
 Reaction annotation now defaults to `reaction_method="rrf_grounded"`: the
-selected full-catalog BM25 + trained bi-encoder RRF retrieval feeding
-evidence-constrained reaction selection/abstention. It requires explicit local
+selected full-catalog BM25 + trained bi-encoder RRF retrieval. BM25 uses
+local compound and EC evidence, and the bi-encoder uses compact canonical
+chemical names. The fused candidates feed grounded selection or abstention.
+It requires explicit local
 resources (see [Reaction annotation](#reaction-annotation)). The rule-based
 reaction method is deprecated but still available with
 `reaction_method="rulebased"`. See [the public grounded API, local resources, dry-run example and migration notes](docs/rrf_grounded_api.md)

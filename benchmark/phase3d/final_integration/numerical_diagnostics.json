@@ -1,0 +1,22 @@
+{
+  "research_document_sha256": "cf569e7ddd0c77bdf0c4ad0900cf2cb1cec85f13b4131d216136fdc1778d2135",
+  "production_document_sha256": "1f1f9f1f85b26b682c809d33776fdcdf9a4ad1fde11c701c347390a0df57e7ec",
+  "max_absolute_document_vector_difference": 1.1920928955078125e-07,
+  "dense_top100_changed_rows": 3,
+  "rrf_top100_changed_rows": 1,
+  "dense_top100_reproduced_under_research_batching": [
+    [
+      "BIOMD0000001090",
+      "R_R00619_C3_cytop"
+    ],
+    [
+      "BIOMD0000001090",
+      "R_R04957_C3_cytop"
+    ],
+    [
+      "BIOMD0000001090",
+      "R_R09380_C3_cytop"
+    ]
+  ],
+  "scope": "Matrix substitution is diagnostic only; production ranks use fresh CPU documents."
+}

@@ -1828,7 +1828,9 @@ def annotate_single_model(
             ``"rulebased"`` (deprecated; emits ``DeprecationWarning``). Only
             consulted when reactions are annotated; it does not change the
             ``annotate`` scope. ``"rrf_grounded"`` searches the full frozen
-            catalog, independent of species ``method``, and requires explicit
+            catalog, independent of species ``method``, with local compound
+            and EC evidence for BM25 and compact canonical names for the
+            bi-encoder. It requires explicit
             local ``reaction_resources``; missing or invalid resources yield
             ``resource_error`` rows, never a rule-based fallback. See
             docs/rrf_grounded_api.md. Defaults to GPT-6.1 Terra when llm_model

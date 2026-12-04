@@ -10,6 +10,7 @@ import zipfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -146,12 +147,6 @@ class RetrievalResources:
     encoder_dir: str
     device: str = "cpu"
     batch_size: int = 64
-    query_enrichment: str = "baseline"
-
-    def __post_init__(self):
-        from .query_enrichment import PRESETS
-        if self.query_enrichment not in PRESETS:
-            raise ValueError(f"Unknown reaction query enrichment: {self.query_enrichment!r}")
 
 
 @lru_cache(maxsize=2)
@@ -187,8 +182,14 @@ class ReactionRetriever:
         self.resources = resources
         self.model, self.tokenizer = load_encoder(resources.encoder_dir, resources.device)
         self.embeddings = self.encode([doc["text"] for doc in docs])
+        manifest = json.loads((Path(resources.encoder_dir) / "archive_manifest.json").read_text())
+        hashes = {row["path"]: row["sha256"] for row in manifest["files"]}
         self.provenance = {**CONFIG, "catalog_sha256": CATALOG_SHA256,
             "encoder_manifest_sha256": MANIFEST_SHA256, "archive_sha256": ARCHIVE_SHA256,
+            "checkpoint_sha256": hashes["model.safetensors"], "tokenizer_sha256": hashes["tokenizer.json"],
+            "batch_size": resources.batch_size, "torch_version": str(torch.__version__),
+            "transformers_version": version("transformers"), "numpy_version": np.__version__,
+            "torch_threads": torch.get_num_threads(),
             "device": resources.device, "dtype": "float16 autocast" if resources.device == "cuda" else "float32"}
 
     def encode(self, texts):
@@ -204,9 +205,9 @@ class ReactionRetriever:
             vectors.append(vector.float().cpu().numpy())
         return np.vstack(vectors)
 
-    def dense_ranking(self, vector):
+    def dense_ranking(self, vector, depth=100):
         scores = self.embeddings @ vector
-        order = sorted(range(len(self.ids)), key=lambda i: (-float(scores[i]), self.ids[i]))[:100]
+        order = sorted(range(len(self.ids)), key=lambda i: (-float(scores[i]), self.ids[i]))[:depth]
         return [self.ids[i] for i in order]
 
     def retrieve(self, query, *, dense_query=None):
@@ -215,18 +216,8 @@ class ReactionRetriever:
 
 
 @lru_cache(maxsize=2)
-def _load_retriever(resources):
-    return ReactionRetriever(resources)
-
-
 def load_retriever(resources):
-    from dataclasses import replace
-    # Catalog state and document vectors depend on the original retrieval resources.
-    return _load_retriever(replace(resources, query_enrichment="baseline"))
-
-
-load_retriever.cache_clear = _load_retriever.cache_clear
-load_retriever.cache_info = _load_retriever.cache_info
+    return ReactionRetriever(resources)
 
 
 if __name__ == "__main__":

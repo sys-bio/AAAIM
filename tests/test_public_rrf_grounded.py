@@ -77,7 +77,7 @@ class TinyRetriever:
     catalog = {f"R{i:05d}": {"NAME": "ATP" if i == 1 else f"name{i}",
                 "DEFINITION": "ATP hydrolysis", "EQUATION": "ATP => ADP"} for i in range(1, 13)}
 
-    def retrieve(self, query):
+    def retrieve(self, query, *, dense_query=None):
         docs = [{"kegg_id": kid, "text": retrieval.document_text(kid, fields)} for kid, fields in self.catalog.items()]
         return retrieval.evidence_for(self.catalog, retrieval.BM25(docs).rank(query), list(self.catalog)[::-1])
 
@@ -473,7 +473,7 @@ def test_writer_preserves_species_and_reaction_qualifiers(model_file, tmp_path):
 def test_runtime_has_no_benchmark_imports():
     import ast
     for path in Path(retrieval.__file__).parent.glob("*.py"):
-        if path.name not in {"retrieval.py", "grounded.py", "species_evidence.py", "query_enrichment.py", "writer.py"}:
+        if path.name not in {"retrieval.py", "grounded.py", "species_evidence.py", "query_enrichment.py", "compact_query.py", "writer.py"}:
             continue
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom):
@@ -603,8 +603,7 @@ class EnrichmentRetriever(TinyRetriever):
         return super().retrieve("ATP")
 
 
-@pytest.mark.parametrize("preset", ["baseline", "shared-a", "hybrid-b-a", "shared-ac", "hybrid-bc-a"])
-def test_enrichment_public_reactions(enriched_model, tmp_path, preset):
+def test_enrichment_public_reactions(enriched_model, tmp_path):
     retriever = EnrichmentRetriever()
 
     def transport(payload):
@@ -612,8 +611,7 @@ def test_enrichment_public_reactions(enriched_model, tmp_path, preset):
         return response()
 
     result = annotate_model(str(enriched_model), annotate="reactions", reaction_retriever=retriever,
-                            reaction_resources=retrieval.RetrievalResources("fixture", "fixture", query_enrichment=preset),
-                            reaction_transport=transport, save_to=str(tmp_path / preset))
+                            reaction_transport=transport, save_to=str(tmp_path / "enriched"))
     assert isinstance(result, AnnotationResult)
     artifacts = {a["reaction_id"]: a for a in result.reaction_evidence}
     first = artifacts["first"]
@@ -624,21 +622,19 @@ def test_enrichment_public_reactions(enriched_model, tmp_path, preset):
     assert first["request_sha256"] == grounded.digest(grounded.provider_payload(original, TinyRetriever().retrieve("ATP")))
     assert "KEGG-compound=C00008" in original
     assert retriever.calls[2][1] is None  # no-enrichment fallback keeps the historical call
-    if preset == "baseline":
-        assert "query_enrichment" not in first
-        return
     fields = first["query_enrichment"]
     bm, dense = fields["bm25_query"], fields["dense_query"]
-    assert bm.startswith(original) and dense.startswith(original)
-    assert "C00002" in bm if preset.startswith("hybrid") else "adenosine triphosphate" in bm
-    assert "adenosine triphosphate" in dense
+    assert bm.startswith(original)
+    assert "C00002" in bm and "adenosine triphosphate" not in bm
+    assert dense == "Equation: 2 a => b\nParticipants: ATP (adenosine triphosphate) [species=a; ChEBI=CHEBI:123]; ADP [species=b; KEGG-compound=C00008]"
     assert "R00011" not in bm + dense
     assert "1.9.9.9" not in bm + dense and "unrelated" not in bm + dense
     assert "2.7.-.-" not in bm + dense and "1.2.x.4" not in bm + dense
     assert {claim["syntax"] for claim in fields["ec_claims"]} == {"complete", "incomplete", "malformed"}
-    assert ("EC=7.99.99.99" in bm) == (preset in {"shared-ac", "hybrid-bc-a"})
-    assert ("EC=1.2.3.4" in bm) == ("EC=3.1.1.1" in bm) == ("EC=2.7.1.1" in bm)
-    assert ("Reaction enzymes:" in dense) == (preset == "shared-ac")
+    assert all("EC=" + ec in bm for ec in ("7.99.99.99", "1.2.3.4", "3.1.1.1", "2.7.1.1"))
+    assert "Reaction enzymes:" not in dense and "Canonical metabolites:" not in dense
+    assert retriever.calls[1] == (bm, dense)
+    assert first["retrieval_query_sha256"] != artifacts["formerly_omitted"]["retrieval_query_sha256"]
     assert len(first["evidence"]) == 10 and all(row["enzyme"] == "" for row in first["evidence"])
     assert fields["participants"][0]["compartment"] == "cell"
     assert fields["participants"][0]["stoichiometry"] == 2
@@ -653,8 +649,7 @@ def test_enrichment_public_combined_handoff_and_csv(enriched_model, monkeypatch,
         {"id": "b", "annotation": "CHEBI:123", "identity_status": "unresolved", "qualifier": "is"},
     ])
     species_stage_stub(monkeypatch, enriched_model, table)
-    opts = {"reaction_resources": retrieval.RetrievalResources("fixture", "fixture", query_enrichment="hybrid-b-a"),
-            "reaction_retriever": EnrichmentRetriever()}
+    opts = {"reaction_retriever": EnrichmentRetriever()}
     combined = annotate_model(str(enriched_model), annotate="both", reaction_transport=lambda _: response(),
                               save_to=str(tmp_path / "combined"), **opts)
     species_path = tmp_path / "reviewed_species.csv"
@@ -667,10 +662,11 @@ def test_enrichment_public_combined_handoff_and_csv(enriched_model, monkeypatch,
     assert csv_result.recommendations_df.equals(dataframe.recommendations_df)
     assert list(combined.recommendations_df) == list(csv_result.recommendations_df) + ["match_score", "reasoning_summary"]
     a = combined.reaction_evidence[1]
-    assert a["query_enrichment"]["bm25_query"] == a["query_enrichment"]["dense_query"] == a["query"]
+    assert a["query_enrichment"]["dense_query"] == a["query"]
+    assert a["query_enrichment"]["bm25_query"].startswith(a["query"] + "\nReaction enzymes:")
     assert a["query_enrichment"]["participants"][0]["mapped_alternatives"] == ("C00001", "C00003")
     assert a["query_enrichment"]["participants"][1]["conflict"]
-    assert combined.metrics["configuration"]["query_enrichment"] == "hybrid-b-a"
+    assert combined.metrics["configuration"]["dense_query_version"] == "phase3d-q2-v1"
 
     before = enriched_model.read_bytes()
     rows = combined.recommendations_df.copy()
@@ -688,10 +684,34 @@ def test_enrichment_fallback_and_confirmed_target_derived():
 
     excluded = ECClaim("1.2.3.4", "reaction_cvterm", "", "confirmed_target_derived", "")
     context = ReactionContext((Participant("s", "reactant", 2, compounds=("C00001",)),), (excluded,))
-    assert context.queries("baseline", "hybrid-bc-a") == context.queries("baseline", "hybrid-b-a")
-    assert ReactionContext().queries("baseline", "hybrid-bc-a") == ("baseline", "baseline")
-    with pytest.raises(ValueError, match="Unknown reaction query enrichment"):
-        retrieval.RetrievalResources("fixture", "fixture", query_enrichment="other")
+    assert context.retrieval_queries("baseline") == (
+        "baseline\nMapped compounds: s [reactant; stoichiometry=2; KEGG-compound=C00001]", "baseline")
+    assert ReactionContext().retrieval_queries("baseline") == ("baseline", "baseline")
+    with pytest.raises(TypeError, match="query_enrichment"):
+        retrieval.RetrievalResources("fixture", "fixture", query_enrichment="baseline")
+
+
+def test_q2_falls_back_when_canonical_name_cannot_be_placed():
+    from core.reaction.compact_query import compact_query
+
+    original = "Equation: 2 a => b\nParticipants: a [species=a]; b [species=b]"
+    assert compact_query(original, "Canonical metabolites: unknown [reactant; stoichiometry=2; canonical=water]") == original
+
+
+@pytest.mark.parametrize("labels,mapping,want_dense,want_lexical", [
+    ({}, {"CHEBI:123": ["C00002"]}, False, True),
+    ({"123": "adenosine triphosphate"}, {}, True, False),
+    ({}, {}, False, False),
+])
+def test_enrichment_handles_independently_missing_mappings(enriched_model, monkeypatch, labels, mapping, want_dense, want_lexical):
+    from core.reaction import query_enrichment
+
+    monkeypatch.setattr(query_enrichment, "load_chemical_resources", lambda: (labels, mapping, {}))
+    original = build_queries(enriched_model)[1]
+    query = original["query_enrichment"]
+    assert ("adenosine triphosphate" in query["dense_query"]) == want_dense
+    assert ("C00002" in query["bm25_query"]) == want_lexical
+    assert "Reaction enzymes:" in query["bm25_query"]
 
 
 def test_deep_payload_diff_detects_order_settings_and_numerical_drift():
@@ -758,7 +778,7 @@ def test_full_catalog_cpu_public_dry_run_when_requested(enriched_model):
     torch.set_num_threads(4)
     try:
         catalog = str(Path(__file__).resolve().parents[1] / "data/kegg/kegg_reaction_features.lzma")
-        resources = retrieval.RetrievalResources(catalog, directory, query_enrichment="hybrid-bc-a")
+        resources = retrieval.RetrievalResources(catalog, directory)
         result = annotate_model(str(enriched_model), annotate="reactions", reaction_method="rrf_grounded",
                                 reaction_resources=resources, dry_run=True)
         assert result.metrics["provider_attempts"] == 0

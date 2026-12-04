@@ -1,0 +1,19 @@
+{
+  "bm25_query_version": "phase3d-p1-v1",
+  "dense_query_version": "phase3d-q2-v1",
+  "ec_policy": "P1",
+  "dense_representation": "Q2",
+  "method": "bm25-trained-epoch1-rrf-v1",
+  "component_depth": 100,
+  "rrf_k": 60,
+  "top_k": 10,
+  "bm25_k1": 1.2,
+  "bm25_b": 0.75,
+  "query_template": "phase3-retrieval-query-v1",
+  "document_template": "phase3-retrieval-document-v1",
+  "tokenizer": "biochemical-regex-v1",
+  "max_length": 256,
+  "pooling": "cls",
+  "normalization": "l2",
+  "tie_break": "KEGG identifier ascending"
+}

@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .deprecation import RESOURCE_HELP
 from .retrieval import CONFIG, load_retriever, sha256
 from .species_evidence import CONTRACT_VERSION, build_queries
+from .query_enrichment import DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION
 
 logger = logging.getLogger(__name__)
 
@@ -144,8 +145,7 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
     try:
         if isinstance(species_table, (str, Path)):
             species_table = pd.read_csv(species_table, dtype=str).fillna("")
-        enrichment = getattr(resources, "query_enrichment", "baseline")
-        queries = build_queries(model_file, species_table, enrichment=enrichment)
+        queries = build_queries(model_file, species_table)
     except (ValueError, OSError) as exc:
         # A valid SBML still defines coverage when its recommendation input fails.
         queries = build_queries(model_file)
@@ -179,8 +179,13 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
                     "retrieval_provenance": getattr(retriever, "provenance", None)}
         if not error:
             try:
-                enriched = query.get("query_enrichment")
-                if enriched and (enriched["bm25_query"], enriched["dense_query"]) != (query["query"], query["query"]):
+                enriched = query["query_enrichment"]
+                artifact["retrieval_query_sha256"] = digest({
+                    "bm25": enriched["bm25_query"], "dense": enriched["dense_query"],
+                    "bm25_version": LEXICAL_QUERY_VERSION, "dense_version": DENSE_QUERY_VERSION,
+                    "chemical_resources": enriched["resources"], "ranking": CONFIG,
+                    "retrieval_resources": artifact["retrieval_provenance"]})
+                if (enriched["bm25_query"], enriched["dense_query"]) != (query["query"], query["query"]):
                     evidence = retriever.retrieve(enriched["bm25_query"], dense_query=enriched["dense_query"])
                 else:
                     evidence = retriever.retrieve(query["query"])
@@ -220,8 +225,7 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
                       "output_tokens": sum(r.get("output_tokens", 0) for r in usage)}}
     if species_stage is not None:
         metrics["species_stage"] = species_stage
-    if getattr(resources, "query_enrichment", "baseline") != "baseline":
-        metrics["configuration"]["query_enrichment"] = resources.query_enrichment
+    metrics["configuration"].update(bm25_query_version=LEXICAL_QUERY_VERSION, dense_query_version=DENSE_QUERY_VERSION)
     prefix = Path(save_to or str(model_file))
     csv_path = str(prefix) + "_reactions.csv"
     Path(csv_path).parent.mkdir(parents=True, exist_ok=True)

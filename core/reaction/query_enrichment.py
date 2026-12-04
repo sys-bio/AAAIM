@@ -7,15 +7,10 @@ from urllib.parse import unquote
 import libsbml
 
 from .retrieval import redact, sha256
+from .compact_query import VERSION as DENSE_QUERY_VERSION, compact_query
 
 
-PRESETS = {
-    "baseline": ("", ""),
-    "shared-a": ("A", "A"),
-    "hybrid-b-a": ("B", "A"),
-    "shared-ac": ("AC", "AC"),
-    "hybrid-bc-a": ("BC", "A"),
-}
+LEXICAL_QUERY_VERSION = "phase3d-p1-v1"
 EC_COMPLETE = re.compile(r"[1-7](?:\.[0-9]+){3}")
 EC_PARTIAL = re.compile(r"[1-7](?:\.(?:[0-9]+|-)){3}")
 EC_MARKED = re.compile(r"(?<![a-z0-9])EC(?:\s*[:=]\s*|\s+|_)?([0-9][0-9.\-A-Za-z]*)", re.I)
@@ -93,10 +88,10 @@ class ReactionContext:
             lines["C"] = "Reaction enzymes: " + "; ".join(entries.values())
         return {flag: redact(line) for flag, line in lines.items()}
 
-    def queries(self, baseline, preset):
+    def retrieval_queries(self, baseline):
         suffixes = self.suffixes()
-        return tuple(baseline + "".join("\n" + suffixes[flag] for flag in flags if flag in suffixes)
-                     for flags in PRESETS[preset])
+        lexical = baseline + "".join("\n" + suffixes[flag] for flag in ("B", "C") if flag in suffixes)
+        return lexical, compact_query(baseline, suffixes.get("A", ""))
 
 
 @lru_cache(maxsize=1)

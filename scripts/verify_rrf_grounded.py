@@ -2,6 +2,8 @@
 
 Never reads benchmark split/label files, runs retrieval inference, or contacts a
 provider. Frozen component rankings may only be reused after exact query checks.
+This verifies historical prepared requests against their original target text
+and archived component orders. It does not verify current P1/Q2 ranks.
 Run from the repository root with python -m scripts.verify_rrf_grounded.
 """
 from __future__ import annotations

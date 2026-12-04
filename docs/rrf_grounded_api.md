@@ -31,8 +31,9 @@ The frozen catalog is tracked at `data/kegg/kegg_reaction_features.lzma` in the
 repository. The [restore instructions](../benchmark/dist/RESTORE_phase3b-selected-epoch1.md)
 also record archive verification details. No new release/tag is required.
 The runtime never downloads models or reads benchmark populations, labels,
-judgments or frozen rankings. It needs only a local catalog and extracted
-inference resources. From the repository root:
+judgments or frozen rankings. It uses the local catalog, extracted
+inference resources, and the repository's existing ChEBI labels and
+ChEBI-to-KEGG compound map. From the repository root:
 
 ```python
 from core.reaction.retrieval import install_resources
@@ -132,46 +133,49 @@ elements. Invalid/unparseable SBML raises an input error because reaction
 coverage cannot be enumerated. A bad species table yields `input_error` records
 for every enumerable reaction, without retrieving or calling a provider.
 
-## Optional biological context for retrieval
+## Reaction-local evidence for retrieval
 
-Set `RetrievalResources(..., query_enrichment="hybrid-b-a")` to send mapped
-KEGG compound IDs to BM25 and canonical ChEBI names to the bi-encoder.
-The default is `"baseline"`. The existing ChEBI label table and
-ChEBI-to-KEGG compound map are loaded locally when enrichment is enabled.
-Each component retains the original query and uses it by itself when
-it has no additions.
-
-| `query_enrichment` | BM25 additions | Bi-encoder additions |
-| --- | --- | --- |
-| `baseline` | None | None |
-| `shared-a` | Canonical names | Canonical names |
-| `hybrid-b-a` | Mapped compound IDs | Canonical names |
-| `shared-ac` | Canonical names and local EC numbers | Canonical names and local EC numbers |
-| `hybrid-bc-a` | Mapped compound IDs and local EC numbers | Canonical names |
+Grounded reaction annotation automatically uses two query representations.
+BM25 receives the original equation and participant evidence plus supported
+KEGG compound mappings and eligible local EC numbers (P1). The selected
+Phase 3B epoch-1 bi-encoder receives the original equation and compact
+participant descriptions (Q2), which place accepted canonical ChEBI
+names alongside the corresponding original names and identifiers.
+Separate query representations let lexical retrieval use exact codes
+while the bi-encoder receives chemical names in context.
 
 Canonical names use admissible whole-species identities under the
 [species evidence contract](reaction_species_contract.md). Direct KEGG
 compound IDs and other baseline evidence remain in both queries. Ambiguous
 mapped alternatives and conflicting evidence are recorded in the sidecar.
 Exact one-to-one mappings may add a compound identifier when the baseline
-has none. A canonical label that repeats the input name is omitted.
+has none. A canonical label that repeats the input name is omitted. If
+an addition is unavailable, that part uses the original evidence.
+Missing label and compound-map files independently leave their respective
+additions empty. The dense encoder uses at most 256 WordPiece tokens
+including its two special tokens, with right truncation. Long Q2
+queries can still lose information at that limit.
 
-The two EC-enabled presets accept complete EC numbers from reaction EC
+P1 accepts complete EC numbers from reaction EC
 CVTerms, explicitly EC-marked reaction names or identifiers, and attached
 enzyme variables or modifiers with EC CVTerms. Claims carry their source and
-syntax status in the evidence sidecar. An EC number can change the ranking
-even when it disagrees with candidate chemistry. Selection can compare the
-original target chemistry and candidate equations and enzyme fields. The
-provider target and selection rules stay the same. Local EC provenance in
-the retrospective validation set is uncertain. These experiments measured
-reference retrieval, and end-to-end annotation accuracy remains to be tested.
+syntax status in the evidence sidecar. Local EC claims have uncertain
+historical provenance and act as soft lexical evidence. RRF combines each
+component's first 100 ranks and supplies ten candidates to the existing
+grounded selector. The provider target remains the original reaction
+context. The selector chooses from the candidates or abstains. The
+validation results measure reference retrieval.
 
-For opted-in runs, `query_enrichment` in each JSONL evidence row records both
-queries, the preset, chemical resource hashes, participant roles and
-compartments, mapping alternatives, and local EC claims. The catalog index
-and document vectors are shared across presets. Exact grounded request
-identity still covers the entire provider payload, including candidate
-order, scores and component ranks.
+The `query_enrichment` evidence field records both queries and serializer
+versions, chemical resource hashes, participant roles and compartments,
+mapping alternatives, and EC claims. The sidecar records a retrieval query
+digest and a separate complete provider request digest. Request identity
+includes candidate order, scores, and component ranks.
+
+The transitional `RetrievalResources(query_enrichment=...)` argument
+was removed. Drop it from calls. Historical Phase 3D.6 and Phase 3D.7a
+experiments can be replayed from their pinned source commits. Their
+frozen candidate lists apply to those historical queries.
 
 ## Migration from the rule-based default
 
