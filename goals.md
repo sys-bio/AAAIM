@@ -15,7 +15,7 @@ This update preserves historical benchmark results and revises the roadmap using
 | Phase 3B learned full-catalog retrieval | Bi-encoder trained; lexical, dense, and fusion comparisons performed; verify exact experiment coverage in repository reports |
 | Phase 3C grounded-fusion validation pilot | Complete under its implemented scope |
 | Phase 3C human audit | Complete as a scoped single-reviewer, two-pass descriptive audit |
-| Phase 3D biological context enrichment | Initial May–Sershen ablation complete (reported); follow-up and validation pending |
+| Phase 3D biological context enrichment | May–Sershen initial and follow-up experiments complete; 3D.5a audit pending |
 | Phase 4 routing, uncertainty, and abstention | Bounded cached study complete; grounded method retained |
 | Final method and evaluation freeze | Draft; finalize after Phase 5 and operational gates |
 | Held-out test evaluation | Remains sealed; later one-time evaluation after the final freeze and run authorization |
@@ -306,11 +306,11 @@ Audit counts describe a stratified sample. Do not generalize unweighted sample r
 
 Personal review exports and private case-level analyses remain ignored by Git. Frozen labels, predictions, and original benchmark accuracy remain unchanged.
 
-### Phase 3D: Biological context enrichment for reaction retrieval — initial ablation complete; validation pending
+### Phase 3D: Biological context enrichment for reaction retrieval — case-study experiments complete; benchmark audit pending
 
 **Objective:** Extract all reliable, reaction-relevant biological information already present in the SBML model before performing retrieval. Investigate whether richer reaction-local queries improve retrieval without changing the Phase 3B/3C architecture or grounded selection policy.
 
-**Motivation:** The reported May–Sershen tuberculosis metabolism case study recovered 6/15 expected KEGG matches at Top-10; all nine missed references were absent from the candidate sets. Abbreviated metabolite names and unused EC context motivate this exploratory study, but their causal contribution remains unverified.
+**Motivation:** The reported May–Sershen tuberculosis metabolism case study recovered 6/15 expected KEGG matches at Top-10; all nine missed references were absent from the candidate sets. Controlled case-study ablations support the benefit of canonical names, compound IDs and EC context on this model; broader generalization remains unverified.
 
 #### 3D.1 — Audit existing query construction
 
@@ -334,7 +334,7 @@ Personal review exports and private case-level analyses remain ignored by Git. F
 
 #### 3D.4 — Controlled retrieval ablation
 
-- [x] Initial A/B/C factorial ablation completed (reported); D/E and retriever-specific follow-up remain pending.
+- [x] Initial A/B/C factorial ablation and D/E/retriever-specific follow-up completed.
 
 Use May–Sershen as the initial exploratory case study. Preserve the original reviewed species inputs and fixed reference set.
 
@@ -376,17 +376,60 @@ All combined conditions recovered nine original RRF misses without losing any of
 
 Reported tests: 12 passed. No LLM inference, retraining, production or frozen-benchmark changes, commits or pushes during the experiment. Results are exploratory, based on one model with reviewed species inputs, 15 expected matches and seven no-match cases; retrieval recall is not end-to-end annotation accuracy. The roadmap editor has not independently inspected local artifacts.
 
-#### Follow-up before benchmark validation
+#### May–Sershen follow-up results (2026-12-03) — complete
 
-- [ ] Audit availability and provenance of informative reaction names (D) and enzyme names (E); evaluate D, E, DE, ACD, ACE and ACDE against baseline/A/AC, reusing identical query rankings.
-- [ ] Compare fixed-RRF retriever-specific queries (BM25/dense: ABC/A, BC/A, AB/A, ABC/AC, AC/A) against shared baseline, AC and ABC. Analyze fusion suppression, earlier ranks, MRR, truncation and compactness.
-- [ ] Preserve initial artifacts; place follow-up in `benchmark/case_studies/may_sershen_retrieval_ablation/followup/`. Select a small number of justified configurations for permitted frozen development/validation evaluation rather than continuing case-specific optimization.
+Sources: `benchmark/may-sershen-case-study` branch, `benchmark/case_studies/may_sershen_retrieval_ablation/followup/README.md` and `provenance.json` (reviewed directly; experiment not independently rerun).
+
+| RRF configuration (BM25 / dense) | Recall@1 | Recall@5 | Recall@10 | MRR | Dense queries truncated |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 1/15 | 5/15 | 6/15 | 0.1654 | 0/22 |
+| Shared AC | 13/15 | 15/15 | 15/15 | 0.9333 | 0/22 |
+| Shared ACE | 15/15 | 15/15 | 15/15 | 1.0000 | 0/22 |
+| Hybrid 1 (ABC / A) | 15/15 | 15/15 | 15/15 | 1.0000 | 0/22 |
+| Hybrid 2 (BC / A) | 15/15 | 15/15 | 15/15 | 1.0000 | 0/22 |
+
+- D added no information: generic reaction IDs and no explicit reaction/enzyme names or reaction annotations in either SBML file.
+- E added EC-derived enzyme class labels on 18/22 rows using independent ENZYME nomenclature: 12 active ECs, six unique documented transfers, two deleted ECs and two missing ECs. E alone recovered eight baseline misses and lost one hit (13/15 fused Recall@10). No protein identity asserted.
+- ACE's two rank-one gains over AC involve v3/v4, which share one reference ID. The case study contains 15 positive rows but only 13 distinct reference IDs.
+- All five prespecified hybrids resolved the two A fusion failures: dense rank 2, BM25 rank 568 (outside depth 100), fused rank 30 under A. Hybrid 2 ranks both first in BM25 and second in dense.
+- Hybrid 2 ties ACE and Hybrid 1 on this case, with shorter dense queries than ACE (median 129.5 vs 176 tokens; maxima 188 vs 230), shorter BM25 queries than Hybrid 1, and no enzyme-name mapping dependency. Shared ABC truncated 7/22 dense queries.
+- Seven no-match rows remain qualitative; ACE ranks ATP hydrolysis first for an artificial biomass sink. Retrieval gains do not establish selection precision or abstention accuracy.
+- All 33 parent artifacts verified and five follow-up tests reported passed. Fresh AC encoding reproduced all 22 top tens and 21/22 top hundreds; v1 ranks 31/32 swapped. Reported comparisons use verified archived AC rankings. Candidate rankings were frozen before reference-table evaluation according to the report.
+- No further May–Sershen optimization planned; generalization remains untested.
+
+- [x] Complete D/E availability audit and shared-query comparisons on May–Sershen.
+- [x] Complete prespecified retriever-specific query comparisons and fusion analysis.
+- [x] Preserve initial artifacts and nominate configurations for benchmark validation.
 
 #### 3D.5 — Validation on the frozen benchmark
 
-- [ ] If promising, evaluate prespecified enrichment on permitted frozen Phase 3 development/validation cases with unchanged labels and leakage-resistant splits.
-- [ ] Report paired reaction-, model- and cluster-level results and limitations; assess predicted versus reviewed species inputs separately where feasible.
-- [ ] Assess query distribution shift and whether additional encoder fine-tuning is warranted. Keep held-out data sealed.
+**3D.5a — Metadata availability and leakage audit (next; agent prompt issued, results pending)**
+
+- [ ] Verify authoritative frozen splits, eligible development/validation reactions, baseline query and retrieval assets; distinguish full validation from the 163-reaction pilot.
+- [ ] Audit reaction-, participant-, model- and cluster-level coverage of A/B/C/E, informative reaction names and other available metadata; distinguish new evidence from baseline redundancy.
+- [ ] Classify explicit model evidence, deterministic derived evidence, prohibited target-derived evidence and uncertain provenance. Exclude reference-derived ECs, names and reaction cross-references; propose conservative treatment of uncertain sources. Pin mapping resources and EC transfer provenance.
+- [ ] Define primary information regime as reaction annotation conditional on curated species identities and permissible model-local metadata; assess existing predicted-species artifacts separately if feasible.
+- [ ] Prespecify baseline reproduction, eligible populations, serialization/fallbacks, metrics, cluster-aware paired uncertainty, selection criteria and computational requirements.
+- [ ] Deliver audit, admissible evidence policy and proposed protocol/configuration under `benchmark/phase3d/metadata_audit/`.
+
+**Mandatory gate:** Stop after 3D.5a and obtain user approval of evidence policy and evaluation protocol before executing 3D.5b. No held-out inputs, metadata, labels or rankings may be inspected.
+
+**3D.5b — Controlled retrieval evaluation (pending approval)**
+
+| Configuration | BM25 | Bi-encoder |
+|---|---|---|
+| Baseline | Original | Original |
+| Shared AC | Original + A + C | Original + A + C |
+| Shared ACE | Original + A + C + E | Original + A + C + E |
+| Hybrid 2 | Original + B + C | Original + A |
+
+- [ ] Reproduce baseline; hold catalog, checkpoint, document embeddings, tokenizers, BM25 and RRF settings fixed. Preserve baseline information and omit unavailable enrichment fields without dropping reactions.
+- [ ] Use permitted development data for implementation checks; freeze protocol before evaluating full eligible validation set where supported, with historical 163-reaction pilot as secondary paired subset. Do not present training performance as independent generalization.
+- [ ] Freeze/hash rankings before joining reference labels. Primary metric: fused micro Recall@10; secondary Recall@1/5/20/50, MRR, median rank, model/cluster macro recall, paired gains/losses and cluster-aware uncertainty. Retain frozen multiple-reference matching policy.
+- [ ] Analyze metadata coverage, missing/ambiguous mappings, query length/truncation, comparable runtime, model/cluster variation and component/fusion errors. Report all eligible reactions and enriched/unenriched strata.
+- [ ] Recommend baseline, AC, ACE, Hybrid 2 or explicit deferral based on validation evidence, uncertainty, preservation of successes and practical complexity; do not tune on validation results.
+- [ ] Deliver reproducible scripts, tests, provenance, metrics, rankings, analyses and figures under `benchmark/phase3d/validation/`.
+- [ ] Assess query distribution shift and whether later fine-tuning is warranted; no retraining or LLM inference in this phase.
 
 #### 3D.6 — Method selection and integration
 
@@ -677,6 +720,8 @@ This is feasible for an October **writing start**, not necessarily an October su
 - The historical human-review summary remains descriptive rubric evidence (e.g. 182/264 strict Top-1 support for selected fusion), not independent gold-standard accuracy. Do not describe mocked output as a biological prediction or alter frozen artifacts.
 
 ## Revision record
+
+- 2026-12-03: Recorded May–Sershen follow-up results from branch reports, closed case-study optimization, nominated Baseline/AC/ACE/Hybrid 2, and split Phase 3D.5 into metadata/leakage audit and approval-gated frozen retrieval evaluation. Audit prompt issued; results pending. Existing paid-run pauses and held-out seal remain unchanged.
 
 - 2026-12-03: Recorded reported Phase 3D May–Sershen ablation results and follow-up plan; AC leads shared-query candidates. No new execution or held-out access authorized.
 
