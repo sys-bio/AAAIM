@@ -15,7 +15,7 @@ This update preserves historical benchmark results and revises the roadmap using
 | Phase 3B learned full-catalog retrieval | Bi-encoder trained; lexical, dense, and fusion comparisons performed; verify exact experiment coverage in repository reports |
 | Phase 3C grounded-fusion validation pilot | Complete under its implemented scope |
 | Phase 3C human audit | Complete as a scoped single-reviewer, two-pass descriptive audit |
-| Phase 3D biological context enrichment | Proposed; retrieval-only case study and validation before adoption decision |
+| Phase 3D biological context enrichment | Initial May–Sershen ablation complete (reported); follow-up and validation pending |
 | Phase 4 routing, uncertainty, and abstention | Bounded cached study complete; grounded method retained |
 | Final method and evaluation freeze | Draft; finalize after Phase 5 and operational gates |
 | Held-out test evaluation | Remains sealed; later one-time evaluation after the final freeze and run authorization |
@@ -306,7 +306,7 @@ Audit counts describe a stratified sample. Do not generalize unweighted sample r
 
 Personal review exports and private case-level analyses remain ignored by Git. Frozen labels, predictions, and original benchmark accuracy remain unchanged.
 
-### Phase 3D: Biological context enrichment for reaction retrieval — proposed
+### Phase 3D: Biological context enrichment for reaction retrieval — initial ablation complete; validation pending
 
 **Objective:** Extract all reliable, reaction-relevant biological information already present in the SBML model before performing retrieval. Investigate whether richer reaction-local queries improve retrieval without changing the Phase 3B/3C architecture or grounded selection policy.
 
@@ -315,7 +315,7 @@ Personal review exports and private case-level analyses remain ignored by Git. F
 #### 3D.1 — Audit existing query construction
 
 - [ ] Audit historical Phase 3B/3C and current public query construction; identify already supported fields and omissions.
-- [ ] Verify May–Sershen run provenance, exact queries, checkpoint, catalog, mapping resources and retrieval settings; reproduce the archived baseline or document blockers.
+- [x] Verify May–Sershen retrieval assets/settings and reproduce the archived baseline (reported); exact original code commit remains unknown.
 
 #### 3D.2 — Metabolite identity enrichment
 
@@ -333,6 +333,8 @@ Personal review exports and private case-level analyses remain ignored by Git. F
 - [ ] Use enzyme information as retrieval evidence, not hard candidate filters. Keep queries compact and do not invent missing chemical participants.
 
 #### 3D.4 — Controlled retrieval ablation
+
+- [x] Initial A/B/C factorial ablation completed (reported); D/E and retriever-specific follow-up remain pending.
 
 Use May–Sershen as the initial exploratory case study. Preserve the original reviewed species inputs and fixed reference set.
 
@@ -352,6 +354,33 @@ Use May–Sershen as the initial exploratory case study. Preserve the original r
 - [ ] Check reference catalog membership; distinguish component retrieval and fusion failures. Retain no-match cases for qualitative review; retrieval alone is not annotation correctness.
 - [ ] Record exact queries, mappings, provenance, rankings, paired results, metrics, figures and reproducible scripts/tests in a separate versioned experiment directory. Distinguish experimentally supported explanations from hypotheses.
 - [ ] Do not retrain the encoder or run LLM selection during the initial ablation.
+
+#### Initial May–Sershen ablation results (2026-12-03)
+
+Reported by the in-editor agent; source: `benchmark/case_studies/may_sershen_retrieval_ablation/README.md`. Baseline reproduced exactly for all 22 queries, archived Top-10 rankings and component ranks. The run used a later Phase 3C adaptation with matching retrieval assets/settings; exact original commit was not recorded. Neither investigated query builder resolved ChEBI canonical names or compound mappings automatically; modifier EC numbers were excluded.
+
+Recall@10 (references retrieved out of 15):
+
+| Condition | BM25 | Bi-encoder | RRF |
+|---|---:|---:|---:|
+| Baseline | 2 | 8 | 6 |
+| A: canonical names | 12 | 15 | 13 |
+| B: compound IDs | 14 | 9 | 14 |
+| C: EC numbers | 14 | 6 | 14 |
+| AB | 15 | 14 | 15 |
+| AC | 13 | 14 | 15 |
+| BC | 15 | 6 | 15 |
+| ABC | 15 | 14 | 15 |
+
+All combined conditions recovered nine original RRF misses without losing any of six successes (40% to 100% recall@10). Canonical names most benefited dense retrieval; compound IDs and EC numbers mainly benefited BM25. Fusion suppressed two correct dense Top-10 results in A. AC achieved 15/15 at Top-5 without truncation; AB and ABC truncated some inputs. AC is the leading shared-query candidate, not a frozen method decision.
+
+Reported tests: 12 passed. No LLM inference, retraining, production or frozen-benchmark changes, commits or pushes during the experiment. Results are exploratory, based on one model with reviewed species inputs, 15 expected matches and seven no-match cases; retrieval recall is not end-to-end annotation accuracy. The roadmap editor has not independently inspected local artifacts.
+
+#### Follow-up before benchmark validation
+
+- [ ] Audit availability and provenance of informative reaction names (D) and enzyme names (E); evaluate D, E, DE, ACD, ACE and ACDE against baseline/A/AC, reusing identical query rankings.
+- [ ] Compare fixed-RRF retriever-specific queries (BM25/dense: ABC/A, BC/A, AB/A, ABC/AC, AC/A) against shared baseline, AC and ABC. Analyze fusion suppression, earlier ranks, MRR, truncation and compactness.
+- [ ] Preserve initial artifacts; place follow-up in `benchmark/case_studies/may_sershen_retrieval_ablation/followup/`. Select a small number of justified configurations for permitted frozen development/validation evaluation rather than continuing case-specific optimization.
 
 #### 3D.5 — Validation on the frozen benchmark
 
@@ -648,6 +677,8 @@ This is feasible for an October **writing start**, not necessarily an October su
 - The historical human-review summary remains descriptive rubric evidence (e.g. 182/264 strict Top-1 support for selected fusion), not independent gold-standard accuracy. Do not describe mocked output as a biological prediction or alter frozen artifacts.
 
 ## Revision record
+
+- 2026-12-03: Recorded reported Phase 3D May–Sershen ablation results and follow-up plan; AC leads shared-query candidates. No new execution or held-out access authorized.
 
 - 2026-12-03: Added proposed Phase 3D biological context enrichment, motivated by the reported May–Sershen retrieval failures. No experiments, paid calls, production changes or held-out access authorized by this roadmap edit.
 
