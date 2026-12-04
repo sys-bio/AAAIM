@@ -1,0 +1,28 @@
+{
+  "configuration_sha256": "b541985bf19bacff46248796ede48a7016405b5f95cacf29241782c5ee0a2210",
+  "policy_freeze": "7dc8d434b97e84bd75ca87330a3fb80345b9844a6e5e7acc7ff6a926417cbafa",
+  "prior_candidate_sha256": "acb52f559279c65ab4b43cf73199b50545d02cbd1566fb9392eed93f4c2b09bd",
+  "catalog_sha256": "00acb4de1bbfb1ddae0298a09d218f93eb22241844179439ff34a2912fba046c",
+  "encoder_manifest_sha256": "cad31482d31112d9ad403c00cb832209f9bf5d2556675dfd1bc6007b11d904b5",
+  "encoder_archive_sha256": "3412a3fa546347d8209ab62ca7ef55fb490e148b5f90c25cf33616328a0d0f53",
+  "document_embeddings_sha256": "cf569e7ddd0c77bdf0c4ad0900cf2cb1cec85f13b4131d216136fdc1778d2135",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "numpy": "2.5.2",
+  "torch": "2.13.0+cpu",
+  "transformers": "5.16.1",
+  "cpu": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "held_out_payload_decoded": false,
+  "live_llm_calls": 0,
+  "startup_seconds": 5.9755111999984365,
+  "total_seconds": 88.91445110000495,
+  "unique_BM25_queries": 1908,
+  "unique_dense_queries": 971,
+  "unique_fused_pairs": 1908,
+  "phase3d6_top_order_differences": [],
+  "frozen_files": {
+    "ranking_index.jsonl.gz": "4f218c96876744395f0aeed3bb2185e28bcc1bc25365ff443d442b9ef339d656",
+    "component_rankings.npz": "b929791c3f2a89e905cd3b23f06b8e4079e6991c6e2b98499efd0bef6cf41409"
+  },
+  "rrf_replay": "Apply production fusion to frozen component top 100; catalog-ordered zero-score tail.",
+  "initial_query_rows_sha256": "6661104fd37aca8000dd959ef64b836c0d5681fc6a51ea1d42a255163e0cc228"
+}

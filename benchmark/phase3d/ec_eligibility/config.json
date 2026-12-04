@@ -1,0 +1,123 @@
+{
+  "policies": {
+    "P0": {
+      "enabled": false,
+      "reaction": [],
+      "modifier": []
+    },
+    "P1": {
+      "enabled": true,
+      "ignore_qualifier": true
+    },
+    "P2": {
+      "enabled": true,
+      "reaction": [
+        "is",
+        "isVersionOf"
+      ],
+      "modifier": [
+        "is",
+        "isVersionOf"
+      ]
+    },
+    "P3": {
+      "enabled": true,
+      "reaction": [
+        "is",
+        "isVersionOf"
+      ],
+      "modifier": [
+        "is",
+        "isVersionOf",
+        "hasProperty"
+      ]
+    },
+    "P4": {
+      "enabled": true,
+      "minimal": true
+    }
+  },
+  "source_rules_sha256": "a0a97c92282fbb9d8fc5b948c99cb2ae509ebd5e3602eab0955347a50f211571",
+  "policy_rationale_sha256": "5a92be31ef0ee002e3c3e3388875c7e12315a5a7ca91f0b82ea94b23b7f4b9ca",
+  "queries_sha256": "bb659b6728748767919b8e3f30fb192dad80f03529b752382062e353c7d98544",
+  "inventory_sha256": "240c48aede18cd209fdaa7fa847ad870640059995c74b6666071c59aea432c2e",
+  "validation_ledger_sha256": "7787e7130e03deb6e76d07a706d8d52472ac326fe1802f7c75846247ccacf402",
+  "prior_query_archive_sha256": "8994960a972148080451e410f7794d5fdd56659262bf50dd3a44d42663a9ec52",
+  "pinned_models": {
+    "BIOMD0000000013": "e4a9445a74eef88a9783c178f873eebccba72464e8da1fee5cc84e5b4b9192bc",
+    "BIOMD0000000015": "74c5cc7d4ad82d45a8c4299b04ee8822c51aeaf19cb4ba4dfda09f55a323bb54",
+    "BIOMD0000000017": "b75db9f5e0b418d7eb015e44565c992ebcda10f56f8934747a2677e222b16148",
+    "BIOMD0000000018": "79abf91af1c46fa23f4e1ca2cfedc8f879dcbf41bbd8fbc7a41046f6aa3c2a12",
+    "BIOMD0000000023": "dccd31fe46f4fb06484a9e3b95718aad788692e9abad1dc68fd368d7c8247066",
+    "BIOMD0000000042": "3c7946ce1e76401eca4d1b878d435083bf12cf6b16eee6b10316f2aa935109f9",
+    "BIOMD0000000051": "167e78583aa85b49c0e283543f5c80e826a16d23cc06bb34e60c6dfbeb67f3fc",
+    "BIOMD0000000061": "43ddd75b0dc49eb6c0946465b2e6c1d2c1e1f0da5c580fb784caaf0957fcc2c7",
+    "BIOMD0000000063": "adc51dec25d447096952f66d7e1a99119938acca8393f1ceb036cecd038eb029",
+    "BIOMD0000000064": "d6a75df939d6707fdb904b44c1f530c8dc3600fd44267ff8e8f38dac560b4361",
+    "BIOMD0000000067": "0589f9784088d09b419807d5cf6448ee01b44e8a19e41e9102560fc23271ea10",
+    "BIOMD0000000068": "93ec9092d129508320255d327f2ff699f410419bb387ab32c2b5df650b4f361c",
+    "BIOMD0000000070": "e7c75807c9fb400701117f80393a8a5f60d407bab3dd9b809ae6f2d7216eee18",
+    "BIOMD0000000071": "4e9a92416c11b97e2febc077c51c1d8d70db5c61c6e99134ea6bf76af6c3c2bc",
+    "BIOMD0000000088": "fa773593737899e0bc609b266ceb9467d0068c14324b31b9f7802c788670a8ba",
+    "BIOMD0000000108": "759eeb87fbf2fb97d3017770246d77b76d54aacd612f492557419786f0d4b274",
+    "BIOMD0000000171": "2b85fe7329d175a80e7f17d7e5283011d9e5249b0832ae44fa7caa1bb639c8b4",
+    "BIOMD0000000172": "7706e22cd115a3ce14686b3c5f3589a8988aaaf26eab8eca8e89d6a76c6e2d4a",
+    "BIOMD0000000176": "feffc410b0d4751e202ccc0e7b69199c80e10e5a8b63c0f8b8241af4bbc8cace",
+    "BIOMD0000000177": "6d64d13f5a25943be141c20326239cbc4d42a6a144ade467692e2cfc88f0d614",
+    "BIOMD0000000190": "e0087d22a559278e556941d4b95014f7c9ef45d642f848c3d1fbf8785fd3b83d",
+    "BIOMD0000000206": "f46fc435d73b9853ca50c6db929aceedca57a062480014eed03824dd5186598d",
+    "BIOMD0000000211": "93b66be6c14ae6160283ba5d90d4bb71a692a18ca19663e0aa8bb0b039636150",
+    "BIOMD0000000212": "5f10348f3b9847d4fa8c65e000b90a91b119b31da394b14f0c12dea9b5e9a614",
+    "BIOMD0000000213": "634fa27075daad05a7e9ef042e873a5c60aba6ea00476e884e63e1ce89d16767",
+    "BIOMD0000000231": "8676385566ccaff3d82197192a7f1d4a60e7d162f878bc52e4c9bff17f02b2c6",
+    "BIOMD0000000232": "acd216d8c777dd294a8012a439666100792954c2c31d6074246a965fe4ccbf26",
+    "BIOMD0000000245": "12a4de26c6bd61429aee7c750b53b4e2d8504d3e0ac56dae6bf7d4db4c5c3a4a",
+    "BIOMD0000000247": "db3564f481ad3a2b6d5857e4368d4bb4733761a530ec467918aed99f510e7f0d",
+    "BIOMD0000000268": "578c7b5c3910d742c59d2c652849d6d048889565ad97691cbac89ee3f371ea97",
+    "BIOMD0000000281": "4fcdf3d785a5fe9f86bfb45c9517228e97b2a1647186eb1f5dd60e5b9cbdb33d",
+    "BIOMD0000000450": "91cd6fc7f5c15626733f65b8e7215cfc724b45890a1a3d48e0c16b65fb9ef672",
+    "BIOMD0000000471": "8d96f8b0f42c12bbfd187d8864715f4751600982230405c0dd70fa4dccaa0cfb",
+    "BIOMD0000000472": "3692d0a604074ecbb8d4b7f7e42a91343d4471685cc002277f2053a4fad6bb50",
+    "BIOMD0000000473": "b3ff68babb706bc8213903fdd4a1a4eacf583ef21005487d46f29c4abb1fc21a",
+    "BIOMD0000000503": "c60abb2effae135083a72059368c764d84181dd45a7d1354c55cb775f9299169",
+    "BIOMD0000000590": "6f5428a1fd400865d36e8b121cb7456cda1c65a9c80a40d75d1abdfc7636cc82",
+    "BIOMD0000000602": "a0d9fb5f0874762784cbd02ac2307bb5cbbcaee3948604a60038a9f98f19b54d",
+    "BIOMD0000000627": "aeddb7d7be57ea010d0ab1fe02fa6c4b385f4811b6d1c7afcc61b515f80451b3",
+    "BIOMD0000000633": "ca360484d69831e4e334562b000e3113fa93cbe70617ca1d06298e2efee6a538",
+    "BIOMD0000000674": "b91c6916e3c83834fdfd65cf94cb4861b4d30d8c8a64a149e6ee975f19c140d7",
+    "BIOMD0000000691": "f72782e78e6531d7c4fd38f986bf360a1c4d3ca9b72b73a9fdf5b7941d66c068",
+    "BIOMD0000001061": "e047ee90af3f7161c1f88b66ad9c7f4232bd7e002723a7e5954d95fe02c6943d",
+    "BIOMD0000001062": "78d1fdac346ce64229c3338816531291333694cbf054a3bfdae48947288dc82b",
+    "BIOMD0000001090": "f8bc8a9c718af7bb595a632e87f53b562a16c6088685ff79333a37bc811e0e8a",
+    "BIOMD0000001091": "5061b8f3a3971df24b2de1a80c4f36ff2e046eddb5d10f55b962490a24bb4275",
+    "BIOMD0000001093": "43b91508748233f017faf670ceb0ce6a2f6c784cca70e01a1667000a364df07c"
+  },
+  "retrieval": {
+    "method": "bm25-trained-epoch1-rrf-v1",
+    "component_depth": 100,
+    "rrf_k": 60,
+    "top_k": 10,
+    "bm25_k1": 1.2,
+    "bm25_b": 0.75,
+    "query_template": "phase3-retrieval-query-v1",
+    "document_template": "phase3-retrieval-document-v1",
+    "tokenizer": "biochemical-regex-v1",
+    "max_length": 256,
+    "pooling": "cls",
+    "normalization": "l2",
+    "tie_break": "KEGG identifier ascending"
+  },
+  "device": "cpu",
+  "dtype": "float32",
+  "batch_size": 32,
+  "bootstrap_seed": 37,
+  "bootstrap_draws": 10000,
+  "scope": {
+    "train": 3497,
+    "validation": 969,
+    "May-Sershen": 22
+  },
+  "held_out_payload_decoded": false,
+  "network_used_for_inference": false,
+  "live_llm_calls": 0
+}
