@@ -144,7 +144,8 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
     try:
         if isinstance(species_table, (str, Path)):
             species_table = pd.read_csv(species_table, dtype=str).fillna("")
-        queries = build_queries(model_file, species_table)
+        enrichment = getattr(resources, "query_enrichment", "baseline")
+        queries = build_queries(model_file, species_table, enrichment=enrichment)
     except (ValueError, OSError) as exc:
         # A valid SBML still defines coverage when its recommendation input fails.
         queries = build_queries(model_file)
@@ -178,7 +179,11 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
                     "retrieval_provenance": getattr(retriever, "provenance", None)}
         if not error:
             try:
-                evidence = retriever.retrieve(query["query"])
+                enriched = query.get("query_enrichment")
+                if enriched and (enriched["bm25_query"], enriched["dense_query"]) != (query["query"], query["query"]):
+                    evidence = retriever.retrieve(enriched["bm25_query"], dense_query=enriched["dense_query"])
+                else:
+                    evidence = retriever.retrieve(query["query"])
                 validate_evidence(evidence)
                 body = provider_payload(query["query"], evidence, model=llm_model,
                     reasoning_effort=reasoning_effort, max_output_tokens=max_output_tokens)
@@ -215,6 +220,8 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
                       "output_tokens": sum(r.get("output_tokens", 0) for r in usage)}}
     if species_stage is not None:
         metrics["species_stage"] = species_stage
+    if getattr(resources, "query_enrichment", "baseline") != "baseline":
+        metrics["configuration"]["query_enrichment"] = resources.query_enrichment
     prefix = Path(save_to or str(model_file))
     csv_path = str(prefix) + "_reactions.csv"
     Path(csv_path).parent.mkdir(parents=True, exist_ok=True)

@@ -146,6 +146,12 @@ class RetrievalResources:
     encoder_dir: str
     device: str = "cpu"
     batch_size: int = 64
+    query_enrichment: str = "baseline"
+
+    def __post_init__(self):
+        from .query_enrichment import PRESETS
+        if self.query_enrichment not in PRESETS:
+            raise ValueError(f"Unknown reaction query enrichment: {self.query_enrichment!r}")
 
 
 @lru_cache(maxsize=2)
@@ -198,15 +204,29 @@ class ReactionRetriever:
             vectors.append(vector.float().cpu().numpy())
         return np.vstack(vectors)
 
-    def retrieve(self, query):
-        scores = self.embeddings @ self.encode([query])[0]
+    def dense_ranking(self, vector):
+        scores = self.embeddings @ vector
         order = sorted(range(len(self.ids)), key=lambda i: (-float(scores[i]), self.ids[i]))[:100]
-        return evidence_for(self.catalog, self.bm25.rank(query, 100), [self.ids[i] for i in order])
+        return [self.ids[i] for i in order]
+
+    def retrieve(self, query, *, dense_query=None):
+        dense = self.dense_ranking(self.encode([query if dense_query is None else dense_query])[0])
+        return evidence_for(self.catalog, self.bm25.rank(query, 100), dense)
 
 
 @lru_cache(maxsize=2)
-def load_retriever(resources):
+def _load_retriever(resources):
     return ReactionRetriever(resources)
+
+
+def load_retriever(resources):
+    from dataclasses import replace
+    # Catalog state and document vectors depend on the original retrieval resources.
+    return _load_retriever(replace(resources, query_enrichment="baseline"))
+
+
+load_retriever.cache_clear = _load_retriever.cache_clear
+load_retriever.cache_info = _load_retriever.cache_info
 
 
 if __name__ == "__main__":

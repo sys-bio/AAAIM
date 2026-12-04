@@ -110,8 +110,15 @@ def species_evidence(model, recommendations=None):
     return output
 
 
-def build_queries(model_path, recommendations=None):
+def build_queries(model_path, recommendations=None, *, enrichment="baseline"):
     from .retrieval import query_text
+    from .query_enrichment import PRESETS, extract_context, load_chemical_resources
+    from dataclasses import asdict
+
+    if enrichment not in PRESETS:
+        raise ValueError(f"Unknown reaction query enrichment: {enrichment!r}")
+    if enrichment != "baseline":
+        labels, mapping, provenance = load_chemical_resources()
     document = load_model(model_path)
     model = document.getModel()
     species = species_evidence(model, recommendations)
@@ -137,4 +144,13 @@ def build_queries(model_path, recommendations=None):
             "reaction_equation": equation,
             "query": query_text({"reaction_equation": equation, "participant_evidence": "; ".join(blocks)}),
             "species_evidence": {sid: species[sid] for sid in ids}})
+        if enrichment != "baseline":
+            context = extract_context(model, reaction, species, labels, mapping)
+            bm25, dense = context.queries(rows[-1]["query"], enrichment)
+            rows[-1]["query_enrichment"] = {
+                "preset": enrichment, "bm25_query": bm25, "dense_query": dense,
+                "resources": provenance, "participants": [asdict(item) for item in context.participants],
+                "ec_claims": [{**asdict(claim), "syntax": claim.syntax, "eligible_assisted": claim.eligible}
+                              for claim in context.ec_claims],
+            }
     return sorted(rows, key=lambda row: row["reaction_id"])

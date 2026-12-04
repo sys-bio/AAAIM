@@ -132,6 +132,47 @@ elements. Invalid/unparseable SBML raises an input error because reaction
 coverage cannot be enumerated. A bad species table yields `input_error` records
 for every enumerable reaction, without retrieving or calling a provider.
 
+## Optional biological context for retrieval
+
+Set `RetrievalResources(..., query_enrichment="hybrid-b-a")` to send mapped
+KEGG compound IDs to BM25 and canonical ChEBI names to the bi-encoder.
+The default is `"baseline"`. The existing ChEBI label table and
+ChEBI-to-KEGG compound map are loaded locally when enrichment is enabled.
+Each component retains the original query and uses it by itself when
+it has no additions.
+
+| `query_enrichment` | BM25 additions | Bi-encoder additions |
+| --- | --- | --- |
+| `baseline` | None | None |
+| `shared-a` | Canonical names | Canonical names |
+| `hybrid-b-a` | Mapped compound IDs | Canonical names |
+| `shared-ac` | Canonical names and local EC numbers | Canonical names and local EC numbers |
+| `hybrid-bc-a` | Mapped compound IDs and local EC numbers | Canonical names |
+
+Canonical names use admissible whole-species identities under the
+[species evidence contract](reaction_species_contract.md). Direct KEGG
+compound IDs and other baseline evidence remain in both queries. Ambiguous
+mapped alternatives and conflicting evidence are recorded in the sidecar.
+Exact one-to-one mappings may add a compound identifier when the baseline
+has none. A canonical label that repeats the input name is omitted.
+
+The two EC-enabled presets accept complete EC numbers from reaction EC
+CVTerms, explicitly EC-marked reaction names or identifiers, and attached
+enzyme variables or modifiers with EC CVTerms. Claims carry their source and
+syntax status in the evidence sidecar. An EC number can change the ranking
+even when it disagrees with candidate chemistry. Selection can compare the
+original target chemistry and candidate equations and enzyme fields. The
+provider target and selection rules stay the same. Local EC provenance in
+the retrospective validation set is uncertain. These experiments measured
+reference retrieval, and end-to-end annotation accuracy remains to be tested.
+
+For opted-in runs, `query_enrichment` in each JSONL evidence row records both
+queries, the preset, chemical resource hashes, participant roles and
+compartments, mapping alternatives, and local EC claims. The catalog index
+and document vectors are shared across presets. Exact grounded request
+identity still covers the entire provider payload, including candidate
+order, scores and component ranks.
+
 ## Migration from the rule-based default
 
 Earlier versions used rule-based KEGG matching plus LLM ranking whenever

@@ -1,0 +1,39 @@
+{
+  "held_out_payload_decoded": false,
+  "network_used": false,
+  "frozen_validation_inputs": {
+    "rankings.npz": "6cd9ab336e1795e17943f9fd23759e3d2340025a42833f426a00eb5f2ef766e3",
+    "ranking_index.jsonl.gz": "15012574fa86c19a62b83cef1552f22030f9793aa6840c5d586bc290e398ff19",
+    "queries.jsonl.gz": "8994960a972148080451e410f7794d5fdd56659262bf50dd3a44d42663a9ec52",
+    "ec_provenance_ledger.csv": "7787e7130e03deb6e76d07a706d8d52472ac326fe1802f7c75846247ccacf402",
+    "config.json": "3b080488d912af0016a8ea1dbb118cd8572c3fea5e269d79148478b0735b2955"
+  },
+  "chemical_resources": {
+    "chebi_labels": {
+      "sha256": "e02021b71a0a4b58aedc22c1432a412e1d0f2e44deb82a791b7115d4eed9c4d0"
+    },
+    "chebi_to_kegg": {
+      "sha256": "5fad31bca2b45cdb6017836ac8c313d35f3d83e36db177a7b0b2b9ad2cb4528f"
+    }
+  },
+  "catalog_sha256": "00acb4de1bbfb1ddae0298a09d218f93eb22241844179439ff34a2912fba046c",
+  "encoder_manifest_sha256": "cad31482d31112d9ad403c00cb832209f9bf5d2556675dfd1bc6007b11d904b5",
+  "encoder_archive_sha256": "3412a3fa546347d8209ab62ca7ef55fb490e148b5f90c25cf33616328a0d0f53",
+  "document_embeddings_sha256": "cf569e7ddd0c77bdf0c4ad0900cf2cb1cec85f13b4131d216136fdc1778d2135",
+  "may_inputs_sha256": [
+    "75f0e189668d343e22b695977f7ecd3c0bb0aab317b93d61496024f5def3301a",
+    "5162a13931b6275b83d34d435a390585d248bf8a0417e916cc6bdacf02400309"
+  ],
+  "candidate_freeze_sha256": "acb52f559279c65ab4b43cf73199b50545d02cbd1566fb9392eed93f4c2b09bd",
+  "elapsed_seconds": 213.06351670000004,
+  "query_mismatches": 0,
+  "may_query_mismatches": 66,
+  "numpy": "2.5.2",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "torch": "2.13.0+cpu",
+  "transformers": "5.16.1",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+  "logical_cores": 24,
+  "document_embedding_bytes": 18911232
+}

@@ -1,0 +1,34 @@
+{
+  "n": 969,
+  "query_exact": 969,
+  "baseline_archive_sha256": "71715b7e986f1a49e395a5e515ae9549e4a7c126535e481d728d0756c152a77c",
+  "methods": {
+    "bm25": {
+      "historical_top10_order_exact": 969,
+      "historical_top100_order_exact": 969,
+      "archived_top10_order_exact": 969,
+      "archived_top100_order_exact": 969,
+      "fresh_top10_hits": 891,
+      "archived_top10_hits": 891,
+      "changed_top10_outcomes": []
+    },
+    "biencoder": {
+      "historical_top10_order_exact": 925,
+      "historical_top100_order_exact": 32,
+      "archived_top10_order_exact": 925,
+      "archived_top100_order_exact": 32,
+      "fresh_top10_hits": 893,
+      "archived_top10_hits": 893,
+      "changed_top10_outcomes": []
+    },
+    "rrf": {
+      "historical_top10_order_exact": 940,
+      "historical_top100_order_exact": 302,
+      "archived_top10_order_exact": 940,
+      "archived_top100_order_exact": 302,
+      "fresh_top10_hits": 923,
+      "archived_top10_hits": 923,
+      "changed_top10_outcomes": []
+    }
+  }
+}
