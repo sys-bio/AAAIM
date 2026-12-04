@@ -1,6 +1,6 @@
 # AAAIM research project: goals and roadmap
 
-**Status updated:** 2026-11-18
+**Status updated:** 2026-12-03
 **Current priority:** review the consolidated canonical phase branches and Luna handoff; preserve Phase 5's paid-run pause. Luna's 541-request grounded plan prefers 2,048 total output tokens under a proposed $16 cap, with no execution authorization. Public API PRs #25/#26 are merged on main.
 
 ## Current status and agreed sequence
@@ -15,6 +15,7 @@ This update preserves historical benchmark results and revises the roadmap using
 | Phase 3B learned full-catalog retrieval | Bi-encoder trained; lexical, dense, and fusion comparisons performed; verify exact experiment coverage in repository reports |
 | Phase 3C grounded-fusion validation pilot | Complete under its implemented scope |
 | Phase 3C human audit | Complete as a scoped single-reviewer, two-pass descriptive audit |
+| Phase 3D biological context enrichment | Proposed; retrieval-only case study and validation before adoption decision |
 | Phase 4 routing, uncertainty, and abstention | Bounded cached study complete; grounded method retained |
 | Final method and evaluation freeze | Draft; finalize after Phase 5 and operational gates |
 | Held-out test evaluation | Remains sealed; later one-time evaluation after the final freeze and run authorization |
@@ -22,7 +23,7 @@ This update preserves historical benchmark results and revises the roadmap using
 | LunaStarr MODEL2507280001 request | Selected RRF retrieval verified for all 541 reactions; exact grounded plans prepared; predictions and biological review pending |
 | Phase 6 packaging and manuscript | Remaining work; may proceed alongside Phase 4 |
 
-**Agreed order:** consolidate and review the phase/task branches and Luna handoff → execute Luna's grounded plan only after separate explicit authorization → revisit Phase 5 only through a fresh budget decision → final method/evaluation freeze → separately authorized held-out evaluation → Phase 6 packaging, scope closure, and manuscript.
+**Agreed order:** consolidate and review the phase/task branches and Luna handoff → execute Luna's grounded plan only after separate explicit authorization → revisit Phase 5 only through a fresh budget decision → resolve Phase 3D adoption or deferral → final method/evaluation freeze → separately authorized held-out evaluation → Phase 6 packaging, scope closure, and manuscript.
 
 Phases 4 and 5 were originally stretch work; the user chose to pursue both. Phase 4 is complete under its bounded protocol. This does not make every older proposed experiment a requirement. Earlier calendar targets below are historical, not current deadlines.
 
@@ -305,6 +306,71 @@ Audit counts describe a stratified sample. Do not generalize unweighted sample r
 
 Personal review exports and private case-level analyses remain ignored by Git. Frozen labels, predictions, and original benchmark accuracy remain unchanged.
 
+### Phase 3D: Biological context enrichment for reaction retrieval — proposed
+
+**Objective:** Extract all reliable, reaction-relevant biological information already present in the SBML model before performing retrieval. Investigate whether richer reaction-local queries improve retrieval without changing the Phase 3B/3C architecture or grounded selection policy.
+
+**Motivation:** The reported May–Sershen tuberculosis metabolism case study recovered 6/15 expected KEGG matches at Top-10; all nine missed references were absent from the candidate sets. Abbreviated metabolite names and unused EC context motivate this exploratory study, but their causal contribution remains unverified.
+
+#### 3D.1 — Audit existing query construction
+
+- [ ] Audit historical Phase 3B/3C and current public query construction; identify already supported fields and omissions.
+- [ ] Verify May–Sershen run provenance, exact queries, checkpoint, catalog, mapping resources and retrieval settings; reproduce the archived baseline or document blockers.
+
+#### 3D.2 — Metabolite identity enrichment
+
+- [ ] Inspect existing ChEBI and KEGG compound annotations for each chemical participant.
+- [ ] Resolve accepted ChEBI identifiers into canonical chemical names; investigate database-supported synonyms.
+- [ ] Include existing KEGG compound identifiers and supported ChEBI-to-KEGG compound mappings.
+- [ ] Incorporate accepted species-annotation outputs with explicit provenance; retain original names, identifiers, participant roles, stoichiometry, qualifiers and uncertainty. Do not invent identities or silently resolve ambiguous mappings.
+
+#### 3D.3 — Reaction and enzyme context enrichment
+
+- [ ] Extract informative existing reaction names and descriptive identifiers.
+- [ ] Extract EC numbers from reaction-level annotations, reaction names and associated enzyme species/modifiers.
+- [ ] Extract associated enzyme names; investigate supported UniProt-derived catalytic activities and gene–protein–reaction associations. Do not assume every modifier is an enzyme.
+- [ ] Audit other available evidence (compartments, transport roles, molecular formula/charge, structured notes and pathway context); evaluate additional fields where justified.
+- [ ] Use enzyme information as retrieval evidence, not hard candidate filters. Keep queries compact and do not invent missing chemical participants.
+
+#### 3D.4 — Controlled retrieval ablation
+
+Use May–Sershen as the initial exploratory case study. Preserve the original reviewed species inputs and fixed reference set.
+
+| Condition | Additional query information |
+|---|---|
+| Baseline | Reproduced original query |
+| A | Canonical metabolite names |
+| B | KEGG compound identifiers |
+| C | EC numbers |
+| D | Reaction names |
+| E | Enzyme names |
+| Combined | All five enrichment categories |
+
+- [ ] Compare individual arms and combined enrichment; investigate targeted interactions if justified. Preserve baseline information in every arm.
+- [ ] Hold catalog, document template, BM25 settings, trained bi-encoder checkpoint, tokenizer and RRF settings fixed.
+- [ ] Report BM25, dense and fused Recall@1/5/10/20/50, MRR, recovered and lost references, reaction-level ranks, enrichment coverage, token lengths and truncation.
+- [ ] Check reference catalog membership; distinguish component retrieval and fusion failures. Retain no-match cases for qualitative review; retrieval alone is not annotation correctness.
+- [ ] Record exact queries, mappings, provenance, rankings, paired results, metrics, figures and reproducible scripts/tests in a separate versioned experiment directory. Distinguish experimentally supported explanations from hypotheses.
+- [ ] Do not retrain the encoder or run LLM selection during the initial ablation.
+
+#### 3D.5 — Validation on the frozen benchmark
+
+- [ ] If promising, evaluate prespecified enrichment on permitted frozen Phase 3 development/validation cases with unchanged labels and leakage-resistant splits.
+- [ ] Report paired reaction-, model- and cluster-level results and limitations; assess predicted versus reviewed species inputs separately where feasible.
+- [ ] Assess query distribution shift and whether additional encoder fine-tuning is warranted. Keep held-out data sealed.
+
+#### 3D.6 — Method selection and integration
+
+- [ ] Select, revise or defer enrichment based on evidence before the final method freeze.
+- [ ] Document provenance of every added query field; integrate selected strategies if justified and verify reaction-only and combined species-to-reaction modes.
+- [ ] If adopted, revalidate downstream grounded selection and affected Phase 4/5 comparisons before transferring claims; pin the selected configuration in the final freeze.
+
+#### Scientific constraints and completion criteria
+
+Distinguish explicit SBML evidence, deterministic database-derived evidence and AI-inferred identities. Existing reaction IDs or direct reaction cross-references (e.g., Rhea-to-KEGG) may support production annotation but must not leak benchmark targets. Audit EC/name provenance and exclude fields derived from reference reaction labels. Preserve historical Phase 3C results and frozen artifacts; do not reintroduce rule-based reaction matching.
+
+Completion requires reproducible evidence extraction, controlled retrieval comparisons and a documented adoption or deferral decision. This proposed extension does not reopen completed phases, authorize paid calls or retraining, change production defaults, or unseal held-out data.
+
 ## Phase 4: Routed hybrid system, uncertainty, and abstention — bounded study complete
 
 Objective: reduce LLM use while retaining accuracy and coverage. The cached comparison found 93/163 correct for fusion Top-1, versus 102/163 correct and 124/163 answered for grounded selection. The broadest routing gate preserved the latter counts while simulating 142 instead of 163 LLM calls: a 12.9% reduction, below the prespecified 20% criterion. Confidence filtering lost one correct answer without saving calls. The selected method remains fusion followed by grounded selection or abstention on every reaction.
@@ -443,6 +509,8 @@ Official short-context Standard prices checked 2026-11-06: GPT-5.6 Terra $2 inpu
 
 ## Project completion after Phase 5
 
+**Phase 3D addendum (2026-12-03):** Resolve the proposed biological context enrichment study through an adoption or explicit deferral decision before the final method freeze. Preserve existing Phase 4/5 results and paid-run pauses; if enrichment is adopted, reassess affected method-dependent claims.
+
 **Finishing Phase 5 completes the currently selected development experiments, not the entire project.** No further exploratory phase is automatically required. The remaining work is final evaluation, reproducibility, scope closure, and writing. Negative routing results and robustness limitations can be reported without starting another optimization cycle.
 
 ### Gate 1: Close development and reporting
@@ -580,6 +648,8 @@ This is feasible for an October **writing start**, not necessarily an October su
 - The historical human-review summary remains descriptive rubric evidence (e.g. 182/264 strict Top-1 support for selected fusion), not independent gold-standard accuracy. Do not describe mocked output as a biological prediction or alter frozen artifacts.
 
 ## Revision record
+
+- 2026-12-03: Added proposed Phase 3D biological context enrichment, motivated by the reported May–Sershen retrieval failures. No experiments, paid calls, production changes or held-out access authorized by this roadmap edit.
 
 - 2026-09-03: Original roadmap status date; historical experiments and calendar targets retained where useful.
 - 2026-11-05: Updated implemented Phase 3 progress; accepted scoped Phase 3C completion; documented the single-reviewer audit decision; selected Phase 4 as next work; placed final method/evaluation freeze after Phase 4 and before the later held-out run.
