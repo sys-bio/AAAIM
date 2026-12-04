@@ -1,0 +1,37 @@
+[
+  {
+    "population": "May-Sershen",
+    "comparison": "Phase3D6_baseline",
+    "top10_membership_changed": 22,
+    "top10_order_changed": 22,
+    "complete_payload_changed": 22
+  },
+  {
+    "population": "May-Sershen",
+    "comparison": "Phase3D6_hybrid-bc-a",
+    "top10_membership_changed": 16,
+    "top10_order_changed": 20,
+    "complete_payload_changed": 20
+  },
+  {
+    "population": "validation",
+    "comparison": "Phase3D6_baseline",
+    "top10_membership_changed": 853,
+    "top10_order_changed": 929,
+    "complete_payload_changed": 938
+  },
+  {
+    "population": "validation",
+    "comparison": "Phase3D6_hybrid-bc-a",
+    "top10_membership_changed": 105,
+    "top10_order_changed": 151,
+    "complete_payload_changed": 157
+  },
+  {
+    "population": "validation",
+    "comparison": "historical_Phase3B",
+    "top10_membership_changed": 854,
+    "top10_order_changed": 932,
+    "complete_payload_changed": 942
+  }
+]

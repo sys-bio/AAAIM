@@ -1,0 +1,6 @@
+{
+  "production_top100_sha256": "05e0dd016f777d55e2ea91ed5416446a9dba46c4b183e1fe5dcb047a643cf90a",
+  "query_parity_sha256": "7234a3171baee64f632716d38a5eda804c2e2d353983820ab91a27895200819f",
+  "rank_source": "production CPU float32, single query",
+  "full_order": "component orders and catalog-ascending fusion tail held in memory before label join"
+}

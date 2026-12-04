@@ -1,0 +1,13 @@
+{
+  "chemical_load_s": 0.14088469999842346,
+  "projection_and_construction_s": 0.23869530000229133,
+  "worker_verified_matrix_load_s": 4.122559200004616,
+  "may_public_dry_run_s": 1.3332859000001918,
+  "tokenization_parity_s": 0.44103549999999814,
+  "bm25_seconds": 21.114900899898203,
+  "dense_encode_seconds": 23.461951400073303,
+  "dense_scoring_seconds": 5.32854539998516,
+  "fusion_seconds": 3.2485051999392454,
+  "full_catalog_ranking_seconds": 53.159196699998574,
+  "replay_peak_working_set": 1664995328
+}

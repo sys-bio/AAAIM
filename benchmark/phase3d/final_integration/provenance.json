@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "implementation_parent": "88cb4a0a674a4a02ad72d810fe53ff5e81dc5fbf",
+    "phase3d6": "bdbcacef1eedc3c4ab58169921b2f362a3d2d503",
+    "fork_main": "80a6c1bfcd8673caaad8930d9dd5889a2fef96fa",
+    "roadmap": "10df2f388c3d7ce674171d00c63eeae0c177cda5",
+    "query_research": "b46a0a44c5ac15e231ee4a42a93b44fe0af46de2"
+  },
+  "ec_source": "Phase 3D.7a at implementation parent 88cb4a0",
+  "research_query_sha256": "d70072e5bf072e175b74058c07ae4576e00cff00227f9f27480f4d81a63deb99",
+  "production_candidate_sha256": "05e0dd016f777d55e2ea91ed5416446a9dba46c4b183e1fe5dcb047a643cf90a",
+  "selected_method_sha256": "e87f364be32926a76998327d52ee99f12d6fb80950ed91d55ed8e200892bb673",
+  "resource_manifest_sha256": "5004060ecdc509c49401ad571f25e577a8b72df23cf9f779aeedfcb3ad07c592",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "validation_n": 969,
+  "catalog_positive_validation_n": 959,
+  "may_positives": 15,
+  "may_no_match": 7,
+  "held_out_payload_decoded": false,
+  "provider_attempts": 0
+}

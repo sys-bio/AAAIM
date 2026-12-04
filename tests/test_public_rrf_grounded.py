@@ -77,7 +77,7 @@ class TinyRetriever:
     catalog = {f"R{i:05d}": {"NAME": "ATP" if i == 1 else f"name{i}",
                 "DEFINITION": "ATP hydrolysis", "EQUATION": "ATP => ADP"} for i in range(1, 13)}
 
-    def retrieve(self, query):
+    def retrieve(self, query, *, dense_query=None):
         docs = [{"kegg_id": kid, "text": retrieval.document_text(kid, fields)} for kid, fields in self.catalog.items()]
         return retrieval.evidence_for(self.catalog, retrieval.BM25(docs).rank(query), list(self.catalog)[::-1])
 
@@ -473,7 +473,7 @@ def test_writer_preserves_species_and_reaction_qualifiers(model_file, tmp_path):
 def test_runtime_has_no_benchmark_imports():
     import ast
     for path in Path(retrieval.__file__).parent.glob("*.py"):
-        if path.name not in {"retrieval.py", "grounded.py", "species_evidence.py", "writer.py"}:
+        if path.name not in {"retrieval.py", "grounded.py", "species_evidence.py", "query_enrichment.py", "compact_query.py", "writer.py"}:
             continue
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom):
@@ -553,6 +553,167 @@ def test_reaction_writer_does_not_confuse_identifier_namespaces(model_file, tmp_
     assert resources == {"https://example.invalid/other/R00001", "https://identifiers.org/kegg.reaction/R00001"}
 
 
+@pytest.fixture
+def enriched_model(model_file, monkeypatch):
+    from core.reaction import query_enrichment
+
+    monkeypatch.setattr(query_enrichment, "load_chemical_resources", lambda: (
+        {"123": "adenosine triphosphate", "456": "ambiguous name"},
+        {"CHEBI:123": ["C00002"], "CHEBI:456": ["C00001", "C00003"]}, {"fixture": True}))
+    document = load_model(model_file)
+    model = document.getModel()
+
+    def annotate(entity, uri, qualifier=libsbml.BQB_IS):
+        if not entity.isSetMetaId():
+            entity.setMetaId("meta_" + entity.getId())
+        term = libsbml.CVTerm(libsbml.BIOLOGICAL_QUALIFIER)
+        term.setBiologicalQualifierType(qualifier)
+        term.addResource(uri)
+        assert entity.addCVTerm(term) == 0
+
+    annotate(model.getSpecies("a"), "https://identifiers.org/chebi/CHEBI:123")
+    annotate(model.getSpecies("b"), "https://identifiers.org/kegg.compound/C00008")
+    r = model.getReaction("first")
+    r.setName("EC 7.99.99.99 and EC:2.7.-.- and EC 1.2.x.4")
+    annotate(r, "https://identifiers.org/ec-code/2.7.1.1", libsbml.BQB_IS_VERSION_OF)
+    annotate(r, "https://identifiers.org/kegg.reaction/R00011")
+    annotate(model, "https://identifiers.org/ec-code/1.9.9.9")
+    for sid, enzyme in (("enzyme", True), ("unrelated", False), ("EC3p1p1p1_etc", False)):
+        s = model.createSpecies()
+        s.setId(sid)
+        s.setName("Protein" if enzyme else "Uncharacterized modifier")
+        s.setCompartment("cell")
+        s.setBoundaryCondition(False)
+        s.setHasOnlySubstanceUnits(False)
+        s.setConstant(False)
+        if enzyme:
+            annotate(s, "urn:miriam:ec-code:1.2.3.4")
+        assert r.createModifier().setSpecies(sid) == 0
+    assert libsbml.writeSBMLToFile(document, str(model_file))
+    return model_file
+
+
+class EnrichmentRetriever(TinyRetriever):
+    def __init__(self):
+        self.calls = []
+
+    def retrieve(self, query, *, dense_query=None):
+        self.calls.append((query, dense_query))
+        # Keep evidence fixed to exercise exact request reuse across changed query text.
+        return super().retrieve("ATP")
+
+
+def test_enrichment_public_reactions(enriched_model, tmp_path):
+    retriever = EnrichmentRetriever()
+
+    def transport(payload):
+        assert "Reaction enzymes:" not in payload["input"]
+        return response()
+
+    result = annotate_model(str(enriched_model), annotate="reactions", reaction_retriever=retriever,
+                            reaction_transport=transport, save_to=str(tmp_path / "enriched"))
+    assert isinstance(result, AnnotationResult)
+    artifacts = {a["reaction_id"]: a for a in result.reaction_evidence}
+    first = artifacts["first"]
+    assert set(artifacts) == {"first", "boundary", "formerly_omitted"}
+    assert first["result"]["status"] == "selected"
+    original = build_queries(enriched_model)[1]["query"]
+    assert first["query"] == original
+    assert first["request_sha256"] == grounded.digest(grounded.provider_payload(original, TinyRetriever().retrieve("ATP")))
+    assert "KEGG-compound=C00008" in original
+    assert retriever.calls[2][1] is None  # no-enrichment fallback keeps the historical call
+    fields = first["query_enrichment"]
+    bm, dense = fields["bm25_query"], fields["dense_query"]
+    assert bm.startswith(original)
+    assert "C00002" in bm and "adenosine triphosphate" not in bm
+    assert dense == "Equation: 2 a => b\nParticipants: ATP (adenosine triphosphate) [species=a; ChEBI=CHEBI:123]; ADP [species=b; KEGG-compound=C00008]"
+    assert "R00011" not in bm + dense
+    assert "1.9.9.9" not in bm + dense and "unrelated" not in bm + dense
+    assert "2.7.-.-" not in bm + dense and "1.2.x.4" not in bm + dense
+    assert {claim["syntax"] for claim in fields["ec_claims"]} == {"complete", "incomplete", "malformed"}
+    assert all("EC=" + ec in bm for ec in ("7.99.99.99", "1.2.3.4", "3.1.1.1", "2.7.1.1"))
+    assert "Reaction enzymes:" not in dense and "Canonical metabolites:" not in dense
+    assert retriever.calls[1] == (bm, dense)
+    assert first["retrieval_query_sha256"] != artifacts["formerly_omitted"]["retrieval_query_sha256"]
+    assert len(first["evidence"]) == 10 and all(row["enzyme"] == "" for row in first["evidence"])
+    assert fields["participants"][0]["compartment"] == "cell"
+    assert fields["participants"][0]["stoichiometry"] == 2
+    assert fields["ec_claims"][0]["qualifier"] == "isVersionOf"
+
+
+def test_enrichment_public_combined_handoff_and_csv(enriched_model, monkeypatch, tmp_path):
+    table = pd.DataFrame([
+        {"id": "a", "annotation": "CHEBI:456", "identity_status": "supported", "qualifier": "is"},
+        {"id": "b", "annotation": "CHEBI:123", "identity_status": "supported", "qualifier": "hasPart"},
+        {"id": "b", "annotation": "CHEBI:123", "identity_status": "supported", "qualifier": "is"},
+        {"id": "b", "annotation": "CHEBI:123", "identity_status": "unresolved", "qualifier": "is"},
+    ])
+    species_stage_stub(monkeypatch, enriched_model, table)
+    opts = {"reaction_retriever": EnrichmentRetriever()}
+    combined = annotate_model(str(enriched_model), annotate="both", reaction_transport=lambda _: response(),
+                              save_to=str(tmp_path / "combined"), **opts)
+    species_path = tmp_path / "reviewed_species.csv"
+    table.to_csv(species_path, index=False)
+    csv_result = annotate_model(str(enriched_model), annotate="reactions", dry_run=True,
+                                species_recommendations_df=species_path, save_to=str(tmp_path / "csv"), **opts)
+    dataframe = annotate_model(str(enriched_model), annotate="reactions", dry_run=True,
+                               species_recommendations_df=table, save_to=str(tmp_path / "df"), **opts)
+    assert combined.species_recommendations_df is table
+    assert csv_result.recommendations_df.equals(dataframe.recommendations_df)
+    assert list(combined.recommendations_df) == list(csv_result.recommendations_df) + ["match_score", "reasoning_summary"]
+    a = combined.reaction_evidence[1]
+    assert a["query_enrichment"]["dense_query"] == a["query"]
+    assert a["query_enrichment"]["bm25_query"].startswith(a["query"] + "\nReaction enzymes:")
+    assert a["query_enrichment"]["participants"][0]["mapped_alternatives"] == ("C00001", "C00003")
+    assert a["query_enrichment"]["participants"][1]["conflict"]
+    assert combined.metrics["configuration"]["dense_query_version"] == "phase3d-q2-v1"
+
+    before = enriched_model.read_bytes()
+    rows = combined.recommendations_df.copy()
+    rows.loc[rows.id.eq("first"), "update_annotation"] = "add"
+    destination = tmp_path / "written.xml"
+    write_reaction_annotations(enriched_model, rows, destination)
+    assert enriched_model.read_bytes() == before
+    doc = load_model(destination)
+    assert "ec-code/2.7.1.1" in doc.getModel().getReaction("first").getAnnotationString()
+    assert "kegg.compound/C00008" in doc.getModel().getSpecies("b").getAnnotationString()
+
+
+def test_enrichment_fallback_and_confirmed_target_derived():
+    from core.reaction.query_enrichment import ECClaim, Participant, ReactionContext
+
+    excluded = ECClaim("1.2.3.4", "reaction_cvterm", "", "confirmed_target_derived", "")
+    context = ReactionContext((Participant("s", "reactant", 2, compounds=("C00001",)),), (excluded,))
+    assert context.retrieval_queries("baseline") == (
+        "baseline\nMapped compounds: s [reactant; stoichiometry=2; KEGG-compound=C00001]", "baseline")
+    assert ReactionContext().retrieval_queries("baseline") == ("baseline", "baseline")
+    with pytest.raises(TypeError, match="query_enrichment"):
+        retrieval.RetrievalResources("fixture", "fixture", query_enrichment="baseline")
+
+
+def test_q2_falls_back_when_canonical_name_cannot_be_placed():
+    from core.reaction.compact_query import compact_query
+
+    original = "Equation: 2 a => b\nParticipants: a [species=a]; b [species=b]"
+    assert compact_query(original, "Canonical metabolites: unknown [reactant; stoichiometry=2; canonical=water]") == original
+
+
+@pytest.mark.parametrize("labels,mapping,want_dense,want_lexical", [
+    ({}, {"CHEBI:123": ["C00002"]}, False, True),
+    ({"123": "adenosine triphosphate"}, {}, True, False),
+    ({}, {}, False, False),
+])
+def test_enrichment_handles_independently_missing_mappings(enriched_model, monkeypatch, labels, mapping, want_dense, want_lexical):
+    from core.reaction import query_enrichment
+
+    monkeypatch.setattr(query_enrichment, "load_chemical_resources", lambda: (labels, mapping, {}))
+    original = build_queries(enriched_model)[1]
+    query = original["query_enrichment"]
+    assert ("adenosine triphosphate" in query["dense_query"]) == want_dense
+    assert ("C00002" in query["bm25_query"]) == want_lexical
+    assert "Reaction enzymes:" in query["bm25_query"]
+
+
 def test_deep_payload_diff_detects_order_settings_and_numerical_drift():
     from scripts.verify_rrf_grounded import differences
     before = {"model": "gpt-6.1-terra", "evidence": [{"score": .01}, {"score": .02}]}
@@ -606,7 +767,7 @@ def test_actual_sdk_transport_sends_complete_planned_body_without_retries(monkey
         client.close()
 
 
-def test_full_catalog_cpu_public_dry_run_when_requested(model_file):
+def test_full_catalog_cpu_public_dry_run_when_requested(enriched_model):
     """Opt-in actual selected retriever on synthetic unseen SBML; no benchmark data."""
     import os
     import torch
@@ -616,14 +777,18 @@ def test_full_catalog_cpu_public_dry_run_when_requested(model_file):
     threads = torch.get_num_threads()
     torch.set_num_threads(4)
     try:
-        resources = retrieval.RetrievalResources(str(Path(__file__).resolve().parents[1] / "data/kegg/kegg_reaction_features.lzma"), directory)
-        result = annotate_model(str(model_file), annotate="reactions", reaction_method="rrf_grounded",
+        catalog = str(Path(__file__).resolve().parents[1] / "data/kegg/kegg_reaction_features.lzma")
+        resources = retrieval.RetrievalResources(catalog, directory)
+        result = annotate_model(str(enriched_model), annotate="reactions", reaction_method="rrf_grounded",
                                 reaction_resources=resources, dry_run=True)
         assert result.metrics["provider_attempts"] == 0
         assert result.metrics["coverage"]["status_counts"] == {"planned": 3}
         assert all(len(a["evidence"]) == 10 and a["retrieval_provenance"]["catalog_sha256"] == retrieval.CATALOG_SHA256
                    for a in result.reaction_evidence)
-        assert len(retrieval.load_retriever(resources).catalog) == 12312
+        assert "Reaction enzymes:" in result.reaction_evidence[1]["query_enrichment"]["bm25_query"]
+        engine = retrieval.load_retriever(resources)
+        assert len(engine.catalog) == 12312
+        assert engine is retrieval.load_retriever(retrieval.RetrievalResources(catalog, directory))
     finally:
         torch.set_num_threads(threads)
 

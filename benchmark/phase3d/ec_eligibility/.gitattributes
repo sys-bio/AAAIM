@@ -1,0 +1,5 @@
+# The experiment verifies byte-level checksums across platforms.
+* text=auto eol=lf
+*.gz binary
+*.npz binary
+*.png binary

@@ -1,0 +1,359 @@
+preset,method,reaction_id,integrated,historical
+shared-a,bm25,v13,"Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; NADH [reactant; stoichiometry=1; canonical=NADH]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+shared-a,biencoder,v13,"Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; NADH [reactant; stoichiometry=1; canonical=NADH]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+shared-a,bm25,v14,"Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]","Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]"
+shared-a,biencoder,v14,"Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]","Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]"
+shared-a,bm25,v15,"Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]","Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]; NADH [product; stoichiometry=1; canonical=NADH]"
+shared-a,biencoder,v15,"Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]","Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]; NADH [product; stoichiometry=1; canonical=NADH]"
+shared-a,bm25,v16,"Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+shared-a,biencoder,v16,"Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+shared-a,bm25,v17,"Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]","Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; NADH [product; stoichiometry=1; canonical=NADH]"
+shared-a,biencoder,v17,"Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]","Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; NADH [product; stoichiometry=1; canonical=NADH]"
+shared-a,bm25,v18,"Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; H [product; stoichiometry=2; canonical=proton]","Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: FADH2 [reactant; stoichiometry=1; canonical=FADH2]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; FAD [product; stoichiometry=1; canonical=FAD]; H [product; stoichiometry=2; canonical=proton]"
+shared-a,biencoder,v18,"Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; H [product; stoichiometry=2; canonical=proton]","Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: FADH2 [reactant; stoichiometry=1; canonical=FADH2]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; FAD [product; stoichiometry=1; canonical=FAD]; H [product; stoichiometry=2; canonical=proton]"
+shared-a,bm25,v19,"Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: H [reactant; stoichiometry=4; canonical=proton]","Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: ADP [reactant; stoichiometry=1; canonical=ADP]; H [reactant; stoichiometry=4; canonical=proton]; ATP [product; stoichiometry=1; canonical=ATP]"
+shared-a,biencoder,v19,"Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: H [reactant; stoichiometry=4; canonical=proton]","Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: ADP [reactant; stoichiometry=1; canonical=ADP]; H [reactant; stoichiometry=4; canonical=proton]; ATP [product; stoichiometry=1; canonical=ATP]"
+shared-a,bm25,v20,"Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]","Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Canonical metabolites: ATP [reactant; stoichiometry=47; canonical=ATP]"
+shared-a,biencoder,v20,"Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]","Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Canonical metabolites: ATP [reactant; stoichiometry=47; canonical=ATP]"
+shared-a,bm25,v22,"Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]","Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]
+Canonical metabolites: ATP [reactant; stoichiometry=1; canonical=ATP]"
+shared-a,biencoder,v22,"Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]","Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]
+Canonical metabolites: ATP [reactant; stoichiometry=1; canonical=ATP]"
+shared-a,bm25,v7,"Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]","Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FAD [reactant; stoichiometry=1; canonical=FAD]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]; FADH2 [product; stoichiometry=1; canonical=FADH2]"
+shared-a,biencoder,v7,"Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]","Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FAD [reactant; stoichiometry=1; canonical=FAD]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]; FADH2 [product; stoichiometry=1; canonical=FADH2]"
+shared-a,bm25,v9,"Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]","Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]; NADH [product; stoichiometry=1; canonical=NADH]"
+shared-a,biencoder,v9,"Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]","Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]; NADH [product; stoichiometry=1; canonical=NADH]"
+hybrid-b-a,biencoder,v13,"Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; NADH [reactant; stoichiometry=1; canonical=NADH]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+hybrid-b-a,biencoder,v14,"Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]","Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]"
+hybrid-b-a,biencoder,v15,"Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]","Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]; NADH [product; stoichiometry=1; canonical=NADH]"
+hybrid-b-a,biencoder,v16,"Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+hybrid-b-a,biencoder,v17,"Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]","Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; NADH [product; stoichiometry=1; canonical=NADH]"
+hybrid-b-a,biencoder,v18,"Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; H [product; stoichiometry=2; canonical=proton]","Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: FADH2 [reactant; stoichiometry=1; canonical=FADH2]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; FAD [product; stoichiometry=1; canonical=FAD]; H [product; stoichiometry=2; canonical=proton]"
+hybrid-b-a,biencoder,v19,"Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: H [reactant; stoichiometry=4; canonical=proton]","Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: ADP [reactant; stoichiometry=1; canonical=ADP]; H [reactant; stoichiometry=4; canonical=proton]; ATP [product; stoichiometry=1; canonical=ATP]"
+hybrid-b-a,biencoder,v20,"Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]","Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Canonical metabolites: ATP [reactant; stoichiometry=47; canonical=ATP]"
+hybrid-b-a,biencoder,v22,"Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]","Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]
+Canonical metabolites: ATP [reactant; stoichiometry=1; canonical=ATP]"
+hybrid-b-a,biencoder,v7,"Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]","Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FAD [reactant; stoichiometry=1; canonical=FAD]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]; FADH2 [product; stoichiometry=1; canonical=FADH2]"
+hybrid-b-a,biencoder,v9,"Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]","Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]; NADH [product; stoichiometry=1; canonical=NADH]"
+shared-ac,bm25,v13,"Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p4p1p10 [modifier; EC=1.4.1.10]","Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; NADH [reactant; stoichiometry=1; canonical=NADH]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p4p1p10 [modifier; EC=1.4.1.10]"
+shared-ac,biencoder,v13,"Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p4p1p10 [modifier; EC=1.4.1.10]","Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; NADH [reactant; stoichiometry=1; canonical=NADH]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p4p1p10 [modifier; EC=1.4.1.10]"
+shared-ac,bm25,v14,"Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]","Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]"
+shared-ac,biencoder,v14,"Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]","Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]"
+shared-ac,bm25,v15,"Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]","Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]; NADH [product; stoichiometry=1; canonical=NADH]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]"
+shared-ac,biencoder,v15,"Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]","Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]; NADH [product; stoichiometry=1; canonical=NADH]
+Reaction enzymes: EC1p6p5p3etc [modifier; EC=1.6.5.3]"
+shared-ac,bm25,v16,"Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]","Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]"
+shared-ac,biencoder,v16,"Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]","Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]"
+shared-ac,bm25,v17,"Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]","Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; NADH [product; stoichiometry=1; canonical=NADH]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]"
+shared-ac,biencoder,v17,"Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]","Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; NADH [product; stoichiometry=1; canonical=NADH]
+Reaction enzymes: EC1p6p5p3etc_2 [modifier; EC=1.6.5.3]"
+shared-ac,bm25,v18,"Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]","Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: FADH2 [reactant; stoichiometry=1; canonical=FADH2]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; FAD [product; stoichiometry=1; canonical=FAD]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]"
+shared-ac,biencoder,v18,"Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]","Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: FADH2 [reactant; stoichiometry=1; canonical=FADH2]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; FAD [product; stoichiometry=1; canonical=FAD]; H [product; stoichiometry=2; canonical=proton]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]"
+shared-ac,bm25,v19,"Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: H [reactant; stoichiometry=4; canonical=proton]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]","Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: ADP [reactant; stoichiometry=1; canonical=ADP]; H [reactant; stoichiometry=4; canonical=proton]; ATP [product; stoichiometry=1; canonical=ATP]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]"
+shared-ac,biencoder,v19,"Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: H [reactant; stoichiometry=4; canonical=proton]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]","Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: ADP [reactant; stoichiometry=1; canonical=ADP]; H [reactant; stoichiometry=4; canonical=proton]; ATP [product; stoichiometry=1; canonical=ATP]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]"
+shared-ac,bm25,v20,"Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]","Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Canonical metabolites: ATP [reactant; stoichiometry=47; canonical=ATP]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]"
+shared-ac,biencoder,v20,"Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]","Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Canonical metabolites: ATP [reactant; stoichiometry=47; canonical=ATP]
+Reaction enzymes: EC3p6p3p14etc [modifier; EC=3.6.3.14]"
+shared-ac,bm25,v22,"Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]","Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]
+Canonical metabolites: ATP [reactant; stoichiometry=1; canonical=ATP]"
+shared-ac,biencoder,v22,"Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]","Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]
+Canonical metabolites: ATP [reactant; stoichiometry=1; canonical=ATP]"
+shared-ac,bm25,v7,"Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]","Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FAD [reactant; stoichiometry=1; canonical=FAD]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]; FADH2 [product; stoichiometry=1; canonical=FADH2]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]"
+shared-ac,biencoder,v7,"Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]","Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FAD [reactant; stoichiometry=1; canonical=FAD]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]; FADH2 [product; stoichiometry=1; canonical=FADH2]
+Reaction enzymes: EC1p3p99p1 [modifier; EC=1.3.99.1]"
+shared-ac,bm25,v9,"Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]
+Reaction enzymes: EC1p1p1p37 [modifier; EC=1.1.1.37]","Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]; NADH [product; stoichiometry=1; canonical=NADH]
+Reaction enzymes: EC1p1p1p37 [modifier; EC=1.1.1.37]"
+shared-ac,biencoder,v9,"Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]
+Reaction enzymes: EC1p1p1p37 [modifier; EC=1.1.1.37]","Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]; NADH [product; stoichiometry=1; canonical=NADH]
+Reaction enzymes: EC1p1p1p37 [modifier; EC=1.1.1.37]"
+hybrid-bc-a,biencoder,v13,"Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: GLX + NADH <=> GLY + NAD
+Participants: GLX [species=GLX; ChEBI=CHEBI:36655]; NADH [species=NADH; ChEBI=CHEBI:16908]; GLY [species=GLY; ChEBI=CHEBI:15428]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: GLX [reactant; stoichiometry=1; canonical=glyoxylate]; NADH [reactant; stoichiometry=1; canonical=NADH]; GLY [product; stoichiometry=1; canonical=glycine]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+hybrid-bc-a,biencoder,v14,"Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]","Equation: NADH + 0.5 O2 => NAD + 2 H
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]; H [product; stoichiometry=2; canonical=proton]"
+hybrid-bc-a,biencoder,v15,"Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]","Equation: NAD + H => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; H [species=H; ChEBI=CHEBI:24636]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; H [reactant; stoichiometry=1; canonical=proton]; NADH [product; stoichiometry=1; canonical=NADH]"
+hybrid-bc-a,biencoder,v16,"Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]","Equation: NADH + 0.5 O2 => NAD
+Participants: NADH [species=NADH; ChEBI=CHEBI:16908]; O2 [species=O2; ChEBI=CHEBI:15379]; NAD [species=NAD; ChEBI=CHEBI:15846]
+Canonical metabolites: NADH [reactant; stoichiometry=1; canonical=NADH]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; NAD [product; stoichiometry=1; canonical=NAD(+)]"
+hybrid-bc-a,biencoder,v17,"Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]","Equation: NAD => NADH
+Participants: NAD [species=NAD; ChEBI=CHEBI:15846]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: NAD [reactant; stoichiometry=1; canonical=NAD(+)]; NADH [product; stoichiometry=1; canonical=NADH]"
+hybrid-bc-a,biencoder,v18,"Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; H [product; stoichiometry=2; canonical=proton]","Equation: FADH2 + 0.5 O2 => FAD + 2 H
+Participants: FADH2 [species=FADH2; ChEBI=CHEBI:17877]; O2 [species=O2; ChEBI=CHEBI:15379]; FAD [species=FAD; ChEBI=CHEBI:16238]; H [species=H; ChEBI=CHEBI:24636]
+Canonical metabolites: FADH2 [reactant; stoichiometry=1; canonical=FADH2]; O2 [reactant; stoichiometry=0.5; canonical=dioxygen]; FAD [product; stoichiometry=1; canonical=FAD]; H [product; stoichiometry=2; canonical=proton]"
+hybrid-bc-a,biencoder,v19,"Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: H [reactant; stoichiometry=4; canonical=proton]","Equation: ADP + PI_ + 4 H => ATP
+Participants: ADP [species=ADP; ChEBI=CHEBI:16761]; PI_ [species=PI_]; H [species=H; ChEBI=CHEBI:24636]; ATP [species=ATP; ChEBI=CHEBI:15422]
+Canonical metabolites: ADP [reactant; stoichiometry=1; canonical=ADP]; H [reactant; stoichiometry=4; canonical=proton]; ATP [product; stoichiometry=1; canonical=ATP]"
+hybrid-bc-a,biencoder,v20,"Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]","Equation: 47 ATP => Biomass
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Biomass [species=Biomass]
+Canonical metabolites: ATP [reactant; stoichiometry=47; canonical=ATP]"
+hybrid-bc-a,biencoder,v22,"Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]","Equation: ATP => Degrade
+Participants: ATP [species=ATP; ChEBI=CHEBI:15422]; Degrade [species=Degrade]
+Canonical metabolites: ATP [reactant; stoichiometry=1; canonical=ATP]"
+hybrid-bc-a,biencoder,v7,"Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]","Equation: SUCC + FAD <=> FUM + FADH2
+Participants: SUCC [species=SUCC; ChEBI=CHEBI:30031]; FAD [species=FAD; ChEBI=CHEBI:16238]; FUM [species=FUM; ChEBI=CHEBI:29806]; FADH2 [species=FADH2; ChEBI=CHEBI:17877]
+Canonical metabolites: SUCC [reactant; stoichiometry=1; canonical=succinate(2-)]; FAD [reactant; stoichiometry=1; canonical=FAD]; FUM [product; stoichiometry=1; canonical=fumarate(2-)]; FADH2 [product; stoichiometry=1; canonical=FADH2]"
+hybrid-bc-a,biencoder,v9,"Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]","Equation: MAL + NAD <=> OA + NADH
+Participants: MAL [species=MAL; ChEBI=CHEBI:30797]; NAD [species=NAD; ChEBI=CHEBI:15846]; OA [species=OA; ChEBI=CHEBI:16452]; NADH [species=NADH; ChEBI=CHEBI:16908]
+Canonical metabolites: MAL [reactant; stoichiometry=1; canonical=(S)-malic acid]; NAD [reactant; stoichiometry=1; canonical=NAD(+)]; OA [product; stoichiometry=1; canonical=oxaloacetate(2-)]; NADH [product; stoichiometry=1; canonical=NADH]"

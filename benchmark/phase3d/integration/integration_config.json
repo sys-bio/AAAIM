@@ -1,0 +1,44 @@
+{
+  "base_commit": "80a6c1b",
+  "presets": {
+    "baseline": [
+      "",
+      ""
+    ],
+    "shared-a": [
+      "A",
+      "A"
+    ],
+    "hybrid-b-a": [
+      "B",
+      "A"
+    ],
+    "shared-ac": [
+      "AC",
+      "AC"
+    ],
+    "hybrid-bc-a": [
+      "BC",
+      "A"
+    ]
+  },
+  "method": "bm25-trained-epoch1-rrf-v1",
+  "component_depth": 100,
+  "rrf_k": 60,
+  "top_k": 10,
+  "bm25_k1": 1.2,
+  "bm25_b": 0.75,
+  "query_template": "phase3-retrieval-query-v1",
+  "document_template": "phase3-retrieval-document-v1",
+  "tokenizer": "biochemical-regex-v1",
+  "max_length": 256,
+  "pooling": "cls",
+  "normalization": "l2",
+  "tie_break": "KEGG identifier ascending",
+  "device": "cpu",
+  "dtype": "float32",
+  "batch_size": 32,
+  "torch_threads": 8,
+  "dense_exact_query_reuse": true,
+  "llm_calls": 0
+}

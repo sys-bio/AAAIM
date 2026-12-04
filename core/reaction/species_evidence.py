@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -112,9 +113,12 @@ def species_evidence(model, recommendations=None):
 
 def build_queries(model_path, recommendations=None):
     from .retrieval import query_text
+    from .query_enrichment import DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION, extract_context, load_chemical_resources
+
     document = load_model(model_path)
     model = document.getModel()
     species = species_evidence(model, recommendations)
+    labels, mapping, provenance = load_chemical_resources()
     rows = []
     for reaction in model.getListOfReactions():
         def side(refs):
@@ -133,8 +137,17 @@ def build_queries(model_path, recommendations=None):
             if ev["kegg_compound"]:
                 parts.append("KEGG-compound=" + ",".join(ev["kegg_compound"]))
             blocks.append(f"{ev['name']} [{'; '.join(parts)}]")
+        original = query_text({"reaction_equation": equation, "participant_evidence": "; ".join(blocks)})
+        context = extract_context(model, reaction, species, labels, mapping)
+        bm25, dense = context.retrieval_queries(original)
         rows.append({"reaction_id": reaction.getId(), "display_name": reaction.getName(),
-            "reaction_equation": equation,
-            "query": query_text({"reaction_equation": equation, "participant_evidence": "; ".join(blocks)}),
-            "species_evidence": {sid: species[sid] for sid in ids}})
+            "reaction_equation": equation, "query": original,
+            "species_evidence": {sid: species[sid] for sid in ids},
+            "query_enrichment": {
+                "bm25_version": LEXICAL_QUERY_VERSION, "dense_version": DENSE_QUERY_VERSION,
+                "bm25_query": bm25, "dense_query": dense,
+                "resources": provenance, "participants": [asdict(item) for item in context.participants],
+                "ec_claims": [{**asdict(claim), "syntax": claim.syntax, "eligible_assisted": claim.eligible}
+                              for claim in context.ec_claims],
+            }})
     return sorted(rows, key=lambda row: row["reaction_id"])

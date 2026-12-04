@@ -1,0 +1,11 @@
+population,preset,n,historical_requests_compared,historical_request_exact,top10_set_changed,top10_order_changed,request_changed,recovered_top10,lost_top10
+validation,baseline,969,163,0,0,0,0,0,0
+validation,shared-a,969,163,0,149,161,166,17,2
+validation,hybrid-b-a,969,163,0,114,132,136,17,0
+validation,shared-ac,969,163,0,865,934,942,28,1
+validation,hybrid-bc-a,969,163,0,852,928,937,29,2
+May-Sershen,baseline,22,22,22,0,0,0,0,0
+May-Sershen,shared-a,22,22,2,20,20,20,7,0
+May-Sershen,hybrid-b-a,22,22,0,22,22,22,9,0
+May-Sershen,shared-ac,22,22,1,21,21,21,9,0
+May-Sershen,hybrid-bc-a,22,22,0,22,22,22,9,0

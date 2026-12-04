@@ -1,0 +1,8 @@
+{
+  "selected_epoch": 1,
+  "training_checkpoint_sha256": "8773b04f09916889b74c956e708044fe2c653fa764fe73c422ecc376ecae81c1",
+  "export_sha256": "292b479edd62b5a4c4ee82a38c2c7b8630c0c37ebb64de53a3315107d715ea74",
+  "tensor_count": 199,
+  "weights_exact": true,
+  "archive_sha256": "3412a3fa546347d8209ab62ca7ef55fb490e148b5f90c25cf33616328a0d0f53"
+}

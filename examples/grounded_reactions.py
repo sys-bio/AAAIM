@@ -1,6 +1,7 @@
 """No-call public grounded reaction example on an arbitrary local SBML model.
 
 python examples/grounded_reactions.py model.xml --encoder /local/selected-encoder
+Uses standard reaction-local lexical enrichment and compact dense queries.
 This example always uses dry_run=True, including with --both.
 """
 import argparse
