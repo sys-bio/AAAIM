@@ -137,7 +137,8 @@ def execute_payload(body):
 
 def annotate_grounded(model_file, *, species_recommendations_df=None, resources=None,
                       retriever=None, transport=None, dry_run=False, llm_model="gpt-6.1-terra",
-                      reasoning_effort="low", max_output_tokens=2048, save_to=None, species_stage=None):
+                      reasoning_effort="low", max_output_tokens=2048, save_to=None, species_stage=None,
+                      include_exchange_reactions=False):
     from core.feedback import AnnotationResult
     error = None
     input_error = False
@@ -145,12 +146,12 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
     try:
         if isinstance(species_table, (str, Path)):
             species_table = pd.read_csv(species_table, dtype=str).fillna("")
-        queries = build_queries(model_file, species_table)
+        queries = build_queries(model_file, species_table, include_exchange_reactions=include_exchange_reactions)
     except (ValueError, OSError) as exc:
         # A valid SBML still defines coverage when its recommendation input fails.
-        queries = build_queries(model_file)
+        queries = build_queries(model_file, include_exchange_reactions=include_exchange_reactions)
         error, input_error = str(exc), True
-    if retriever is None and not error:
+    if retriever is None and not error and any(not q.get("exchange_skipped") for q in queries):
         if resources is None:
             error = ("reaction_resources is required for reaction_method='rrf_grounded' "
                      "(the default reaction method). " + RESOURCE_HELP)
@@ -173,6 +174,11 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
                "type": "reaction", "qualifier": "is", "update_annotation": "ignore",
                "status": ("input_error" if input_error else "resource_error") if error else "planned", "biological_abstain": None,
                "error": error, "request_sha256": None}
+        if query.get("exchange_skipped"):
+            row.update(status="exchange_skipped", error=None)
+            artifacts.append({**query, "method": CONFIG, "source_provenance": source_provenance, "result": dict(row)})
+            rows.append(row)
+            continue
         artifact = {**query, "method": CONFIG, "source_provenance": source_provenance,
                     "query_sha256": hashlib.sha256(query["query"].encode("utf-8")).hexdigest(),
                     "species_contract": CONTRACT_VERSION,
@@ -219,6 +225,7 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
     counts = frame.status.value_counts().to_dict()
     metrics = {"method": "rrf_grounded", "configuration": {**CONFIG, "species_contract": CONTRACT_VERSION,
         "model": llm_model, "reasoning_effort": reasoning_effort, "max_output_tokens": max_output_tokens,
+        "include_exchange_reactions": include_exchange_reactions,
         "service_tier": "default"}, "coverage": {"total_reactions": len(queries), "status_counts": counts},
         "dry_run": dry_run, "provider_attempts": 0 if dry_run else sum("provider_payload" in a and a["result"]["status"] != "planned" for a in artifacts),
         "llm_usage": {"records": usage, "input_tokens": sum(r.get("input_tokens", 0) for r in usage),

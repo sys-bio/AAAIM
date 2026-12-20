@@ -121,8 +121,14 @@ or authorize it. The ordinary public API is not Luna's persistent spending
 runner: it has no cross-invocation purchase ledger, budget cap or automatic
 response reuse. Use her separately frozen, guarded runner for her prepared run.
 
-The new path covers every SBML Reaction, including boundary/exchange reactions,
-reactions without compound IDs and reactions omitted by older extraction. It
+The grounded path retains every SBML Reaction in its results. By default,
+a reaction with no reactants or no products is recorded as `exchange_skipped`
+before query retrieval or selection. This includes sources, sinks, and
+demands, regardless of reversibility or naming. Neither a boundary-condition
+species nor transport between compartments is by itself a reason to skip a
+reaction. Set `include_exchange_reactions=True` to process one-sided
+reactions through the same grounded path. Two-sided reactions without
+compound IDs are still eligible. The grounded path
 does not use `max_entities` to trim reaction coverage (`max_entities` still
 limits the species stage in combined mode). `top_k`, `n_return`, `message` and
 EM/ontology options retain their species/baseline meanings; grounded reactions
@@ -131,7 +137,8 @@ SBML Level 2/3 reaction elements,
 including FBC models, are supported; qualitative transitions are not reaction
 elements. Invalid/unparseable SBML raises an input error because reaction
 coverage cannot be enumerated. A bad species table yields `input_error` records
-for every enumerable reaction, without retrieving or calling a provider.
+for eligible reactions and retains skipped rows, without retrieving or calling
+a provider.
 
 ## Reaction-local evidence for retrieval
 
@@ -250,6 +257,7 @@ and a nonempty summary. All technical failures have `biological_abstain=None`.
 | Status | Meaning |
 | --- | --- |
 | `planned` | Dry-run request prepared; no biological answer |
+| `exchange_skipped` | Empty reactant or product side; no retrieval, provider call, or new annotation |
 | `selected` | Valid selection from supplied evidence; correctness not established |
 | `abstained` | Valid biological/evidence abstention |
 | `input_error`, `resource_error`, `input_resource_error` | Input, resource or retrieval construction failure |

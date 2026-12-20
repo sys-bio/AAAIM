@@ -1925,7 +1925,8 @@ def annotate_single_model(
             resources=reaction_resources, retriever=reaction_retriever, transport=reaction_transport,
             dry_run=dry_run, llm_model=llm_model, reasoning_effort=reaction_reasoning_effort,
             max_output_tokens=2048 if max_completion_tokens is None else max_completion_tokens,
-            save_to=save_to, species_stage=species_stage)
+            save_to=save_to, species_stage=species_stage,
+            include_exchange_reactions=bool(include_exchange_reactions))
         return result
     if dry_run:
         raise ValueError("dry_run is supported only for reaction_method='rrf_grounded' with reactions/both")

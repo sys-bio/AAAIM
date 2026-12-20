@@ -111,7 +111,8 @@ def species_evidence(model, recommendations=None):
     return output
 
 
-def build_queries(model_path, recommendations=None):
+def build_queries(model_path, recommendations=None, *, include_exchange_reactions=True):
+    """Build grounded queries, or retain one-sided reactions as audit rows only."""
     from .retrieval import query_text
     from .query_enrichment import DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION, extract_context, load_chemical_resources
 
@@ -121,6 +122,10 @@ def build_queries(model_path, recommendations=None):
     labels, mapping, provenance = load_chemical_resources()
     rows = []
     for reaction in model.getListOfReactions():
+        if not include_exchange_reactions and (not reaction.getNumReactants() or not reaction.getNumProducts()):
+            rows.append({"reaction_id": reaction.getId(), "display_name": reaction.getName(),
+                         "exchange_skipped": True})
+            continue
         def side(refs):
             return " + ".join(("" if abs(ref.getStoichiometry() - 1) < 1e-12
                                else f"{ref.getStoichiometry():g} ") + ref.getSpecies() for ref in refs)
