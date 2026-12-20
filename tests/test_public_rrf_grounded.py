@@ -101,6 +101,102 @@ def run(model_file, **kwargs):
         llm_model="gpt-6.1-terra", reaction_retriever=TinyRetriever(), **kwargs)
 
 
+@pytest.mark.parametrize("include_exchange", [None, True], ids=["default", "opt_in"])
+def test_grounded_exchange_filter(tmp_path, monkeypatch, include_exchange):
+    """REG-001: skip structurally one-sided reactions before retrieval."""
+    doc = libsbml.SBMLDocument(3, 1)
+    model = doc.createModel()
+    model.setId("exchange_filter")
+    for cid in ("c", "e"):
+        compartment = model.createCompartment()
+        compartment.setId(cid)
+        compartment.setConstant(True)
+    for sid, cid in (("A_c", "c"), ("B", "c"), ("C", "c"), ("A_e", "e"), ("enzyme", "c")):
+        species = model.createSpecies()
+        species.setId(sid)
+        species.setName("eEC2.7.9.2" if sid == "enzyme" else sid)
+        species.setCompartment(cid)
+        species.setConstant(False)
+        species.setHasOnlySubstanceUnits(False)
+        species.setBoundaryCondition(sid == "A_e")  # Not an eligibility criterion.
+    cases = {
+        "exchange": ([], ["A_c"], True),
+        "sink": (["A_c"], [], True),
+        "demand": (["A_c"], [], False),
+        "enzyme_degradation": (["enzyme"], [], False),
+        "transformation": (["A_c", "B"], ["C"], False),
+        "transport": (["A_c"], ["A_e"], False),
+    }
+    for rid, (lhs, rhs, reversible) in cases.items():
+        reaction = model.createReaction()
+        reaction.setId(rid)
+        reaction.setMetaId("meta_" + rid)
+        reaction.setReversible(reversible)
+        reaction.setFast(False)
+        for side, create in ((lhs, reaction.createReactant), (rhs, reaction.createProduct)):
+            for sid in side:
+                ref = create()
+                ref.setSpecies(sid)
+                ref.setStoichiometry(1)
+                ref.setConstant(True)
+    path = tmp_path / "exchange_filter.xml"
+    assert libsbml.writeSBMLToFile(doc, str(path))
+
+    queries = build_queries(path)
+    eligible = set(cases) if include_exchange else {"transformation", "transport"}
+    expected = [q for q in queries if q["reaction_id"] in eligible]
+    calls = {key: [] for key in ("retrieve", "encode", "bm25", "dense", "rrf", "select")}
+    worker = object.__new__(retrieval.ReactionRetriever)
+    worker.catalog = TinyRetriever.catalog
+    worker.ids = sorted(worker.catalog)
+    worker.bm25 = retrieval.BM25([{"kegg_id": kid, "text": retrieval.document_text(kid, worker.catalog[kid])}
+                                  for kid in worker.ids])
+    worker.embeddings = np.ones((len(worker.ids), 1), dtype=np.float32)
+
+    def spy(key, fn):
+        def capture(*args, **kwargs):
+            calls[key].append(args[0])
+            return fn(*args, **kwargs)
+        return capture
+
+    monkeypatch.setattr(worker, "retrieve", spy("retrieve", worker.retrieve))
+    monkeypatch.setattr(worker, "encode", spy("encode", lambda texts: np.ones((len(texts), 1), dtype=np.float32)))
+    monkeypatch.setattr(worker.bm25, "rank", spy("bm25", worker.bm25.rank))
+    monkeypatch.setattr(worker, "dense_ranking", spy("dense", worker.dense_ranking))
+    monkeypatch.setattr(retrieval, "fusion", spy("rrf", retrieval.fusion))
+    selected = valid_answer() | {"predicted_kegg_id": "R00001"}
+    calls["rrf"].clear()  # The response fixture invokes its own tiny retriever.
+    kwargs = {} if include_exchange is None else {"include_exchange_reactions": include_exchange}
+    result = annotate_model(str(path), annotate="reactions", reaction_method="rrf_grounded",
+                            llm_model="gpt-6.1-terra", reaction_retriever=worker,
+                            reaction_transport=spy("select", lambda body: response(selected)), **kwargs)
+
+    assert calls["retrieve"] == calls["bm25"] == [q["query_enrichment"]["bm25_query"] for q in expected]
+    assert calls["encode"] == [[q["query_enrichment"]["dense_query"]] for q in expected]
+    assert len(calls["dense"]) == len(calls["rrf"]) == len(calls["select"]) == len(eligible)
+    assert result.metrics["provider_attempts"] == len(eligible)
+    rows = result.reaction_recommendations_df.set_index("id")
+    artifacts = {a["reaction_id"]: a for a in result.reaction_evidence}
+    assert set(rows.index) == set(artifacts) == set(cases)
+    assert set(rows.loc[sorted(eligible), "status"]) == {"selected"}
+    assert set(rows.loc[sorted(eligible), "annotation"]) == {"KEGG:R00001"}
+    for rid in set(cases) - eligible:
+        assert rows.at[rid, "status"] == "exchange_skipped"
+        assert rows.at[rid, "annotation"] == ""
+        assert pd.isna(rows.at[rid, "biological_abstain"])
+        assert not {"retrieval_query_sha256", "evidence", "provider_payload", "response"} & artifacts[rid].keys()
+    # Export an annotated copy using the public API's recommendation controls.
+    output = tmp_path / "filtered.xml"
+    reviewed = result.reaction_recommendations_df.copy()
+    reviewed.loc[reviewed["status"] == "selected", "update_annotation"] = "add"
+    write_reaction_annotations(str(path), reviewed, str(output))
+    annotated_doc = libsbml.readSBMLFromFile(str(output))
+    annotated = annotated_doc.getModel()
+    assert {r.getId() for r in annotated.getListOfReactions()} == set(cases)
+    for rid in cases:
+        assert bool(annotated.getReaction(rid).getNumCVTerms()) == (rid in eligible)
+
+
 def test_arbitrary_model_all_reactions_names_no_identifiers(model_file):
     queries = build_queries(model_file)
     assert [q["reaction_id"] for q in queries] == ["boundary", "first", "formerly_omitted"]
@@ -307,14 +403,14 @@ def test_response_outcomes_coverage_usage(model_file, kind, expected):
         return raw
     result = run(model_file, reaction_transport=transport, max_completion_tokens=2048, reaction_reasoning_effort="medium")
     assert isinstance(result, AnnotationResult)
-    assert len(result.recommendations_df) == len(attempts) == 3
-    assert set(result.recommendations_df.status) == {expected}
+    assert len(result.recommendations_df) == 3 and len(attempts) == 1
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, expected: 1}
     assert all(body["max_output_tokens"] == 2048 and body["reasoning"] == {"effort": "medium"} for body in attempts)
     if kind not in {"valid", "abstain"}:
         assert result.recommendations_df.biological_abstain.isna().all()
         assert result.recommendations_df.annotation.eq("").all()
     if kind != "exception":
-        assert result.metrics["llm_usage"]["output_tokens"] == 300
+        assert result.metrics["llm_usage"]["output_tokens"] == 100
         assert result.metrics["llm_usage"]["records"][0]["output_tokens_details"]["reasoning_tokens"] == 50
     assert json.loads(Path(str(model_file) + "_reaction_metrics.json").read_text())["coverage"]["total_reactions"] == 3
     assert len(Path(str(model_file) + "_reaction_evidence.jsonl").read_text().splitlines()) == 3
@@ -328,7 +424,7 @@ def test_dry_run_combined_no_provider_or_species_calls(model_file, monkeypatch):
         llm_model="gpt-6.1-terra", reaction_retriever=TinyRetriever(), reaction_transport=forbidden)
     assert result.metrics["provider_attempts"] == 0
     assert result.metrics["species_stage"]["status"] == "skipped_dry_run"
-    assert set(result.recommendations_df.status) == {"planned"}
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "planned": 1}
 
 
 def test_combined_passes_complete_species_table_not_chebi_filter(model_file, monkeypatch):
@@ -354,16 +450,16 @@ def test_combined_missing_resources_prevents_species_spending(model_file, monkey
         pytest.fail("species stage must not run when reaction resources are missing")
     monkeypatch.setattr(workflow, "get_species_recommendations_direct", forbidden)
     result = annotate_model(str(model_file), annotate="both", reaction_method="rrf_grounded")
-    assert set(result.recommendations_df.status) == {"resource_error"}
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "resource_error": 1}
     assert result.metrics["species_stage"]["status"] == "skipped_resource_error"
     assert result.metrics["provider_attempts"] == 0
 
 
 def test_resource_and_input_failure_accounting(model_file):
     result = annotate_model(str(model_file), annotate="reactions", reaction_method="rrf_grounded", dry_run=True)
-    assert set(result.recommendations_df.status) == {"resource_error"}
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "resource_error": 1}
     result = run(model_file, species_recommendations_df=pd.DataFrame([{"id": "absent", "annotation": "CHEBI:1"}]))
-    assert set(result.recommendations_df.status) == {"input_error"}
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "input_error": 1}
     assert result.metrics["provider_attempts"] == 0
 
 
@@ -611,7 +707,8 @@ def test_enrichment_public_reactions(enriched_model, tmp_path):
         return response()
 
     result = annotate_model(str(enriched_model), annotate="reactions", reaction_retriever=retriever,
-                            reaction_transport=transport, save_to=str(tmp_path / "enriched"))
+                            reaction_transport=transport, save_to=str(tmp_path / "enriched"),
+                            include_exchange_reactions=True)  # Keep the one-sided query as the unenriched control.
     assert isinstance(result, AnnotationResult)
     artifacts = {a["reaction_id"]: a for a in result.reaction_evidence}
     first = artifacts["first"]
@@ -782,9 +879,11 @@ def test_full_catalog_cpu_public_dry_run_when_requested(enriched_model):
         result = annotate_model(str(enriched_model), annotate="reactions", reaction_method="rrf_grounded",
                                 reaction_resources=resources, dry_run=True)
         assert result.metrics["provider_attempts"] == 0
-        assert result.metrics["coverage"]["status_counts"] == {"planned": 3}
-        assert all(len(a["evidence"]) == 10 and a["retrieval_provenance"]["catalog_sha256"] == retrieval.CATALOG_SHA256
-                   for a in result.reaction_evidence)
+        assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "planned": 1}
+        planned = [a for a in result.reaction_evidence if a["result"]["status"] == "planned"]
+        assert len(planned) == 1
+        assert len(planned[0]["evidence"]) == 10
+        assert planned[0]["retrieval_provenance"]["catalog_sha256"] == retrieval.CATALOG_SHA256
         assert "Reaction enzymes:" in result.reaction_evidence[1]["query_enrichment"]["bm25_query"]
         engine = retrieval.load_retriever(resources)
         assert len(engine.catalog) == 12312
@@ -870,7 +969,7 @@ def test_omitted_or_explicit_grounded_selects_grounded_dry_run(model_file, monke
     assert result.metrics["method"] == "rrf_grounded"
     assert result.metrics["configuration"]["model"] == "gpt-6.1-terra"
     assert result.metrics["provider_attempts"] == 0
-    assert set(result.recommendations_df.status) == {"planned"}
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "planned": 1}
     if scope.get("annotate") == "both":
         assert result.metrics["species_stage"]["status"] == "skipped_dry_run"
 
@@ -879,10 +978,9 @@ def test_omitted_method_reactions_live_mocked_transport(model_file, no_legacy):
     bodies = []
     result, warned = recorded(annotate_model, str(model_file), annotate="reactions",
         reaction_retriever=TinyRetriever(), reaction_transport=lambda body: bodies.append(body) or response())
-    assert not warned and len(bodies) == 3
+    assert not warned and len(bodies) == 1
     assert all(body["model"] == "gpt-6.1-terra" and body["max_output_tokens"] == 2048 for body in bodies)
-    assert set(result.recommendations_df.status) == {"selected"}
-    assert result.metrics["coverage"] == {"total_reactions": 3, "status_counts": {"selected": 3}}
+    assert result.metrics["coverage"] == {"total_reactions": 3, "status_counts": {"exchange_skipped": 2, "selected": 1}}
 
 
 def test_omitted_method_combined_runs_species_then_grounded(model_file, monkeypatch, no_legacy):
@@ -956,8 +1054,8 @@ def test_default_missing_resources_is_actionable_without_fallback(model_file, no
     result, warned = recorded(annotate_model, str(model_file), annotate="reactions")
     assert not warned
     rows = result.recommendations_df
-    assert set(rows.status) == {"resource_error"} and len(rows) == 3
-    message = rows.error.iloc[0]
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "resource_error": 1}
+    message = rows.loc[rows.status == "resource_error", "error"].item()
     for text in ["reaction_resources is required", "install_resources", "RetrievalResources(",
                  "docs/rrf_grounded_api.md", "never used as a fallback", "reaction_method='rulebased'"]:
         assert text in message
@@ -976,8 +1074,10 @@ def test_default_combined_invalid_resources_block_species_spending(model_file, m
     result, warned = recorded(annotate_model, str(model_file), annotate="both",
                               reaction_resources=resources, save_to=str(tmp_path / "out"))
     assert not warned
-    assert set(result.recommendations_df.status) == {"resource_error"}
-    assert result.recommendations_df.error.str.startswith("Invalid reaction_resources").all()
+    assert result.metrics["coverage"]["status_counts"] == {"exchange_skipped": 2, "resource_error": 1}
+    errors = result.recommendations_df.set_index("status").error
+    assert errors.at["resource_error"].startswith("Invalid reaction_resources")
+    assert errors.loc["exchange_skipped"].isna().all()
     assert result.metrics["species_stage"]["status"] == "skipped_resource_error"
     assert result.metrics["provider_attempts"] == 0
 
