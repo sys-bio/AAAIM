@@ -122,12 +122,15 @@ runner: it has no cross-invocation purchase ledger, budget cap or automatic
 response reuse. Use her separately frozen, guarded runner for her prepared run.
 
 The grounded path retains every SBML Reaction in its results. By default,
-a reaction with no reactants or no products is recorded as `exchange_skipped`
-before query retrieval or selection. This includes sources, sinks, and
-demands, regardless of reversibility or naming. Neither a boundary-condition
-species nor transport between compartments is by itself a reason to skip a
-reaction. Set `include_exchange_reactions=True` to process one-sided
-reactions through the same grounded path. Two-sided reactions without
+a reaction with an empty side or a case-insensitive `biomass` substring in its
+ID, name, or a reactant or product species ID or name is recorded as
+`exchange_skipped` before query construction. The audit reports
+`empty_reactants`, `empty_products`, or `biomass` as the exclusion reason.
+The substring rule can exclude genuine biochemical reactions whose metadata
+mentions biomass. Modifiers and unrelated species are outside the check.
+Set `include_exchange_reactions=True` to bypass both exclusion checks.
+The selector handles artificial placeholders such as Degrade using its
+abstention instruction. Two-sided reactions without
 compound IDs are still eligible. The grounded path
 does not use `max_entities` to trim reaction coverage (`max_entities` still
 limits the species stage in combined mode). `top_k`, `n_return`, `message` and
@@ -272,7 +275,7 @@ bookkeeping reactions that lack a specific biochemical transformation.
 | Status | Meaning |
 | --- | --- |
 | `planned` | Dry-run request prepared; no biological answer |
-| `exchange_skipped` | Empty reactant or product side; no retrieval, provider call, or new annotation |
+| `exchange_skipped` | Empty reactant or product side or matching biomass metadata. No retrieval, provider call, or new annotation. |
 | `selected` | Valid selection from supplied evidence; correctness not established |
 | `abstained` | Valid biological/evidence abstention |
 | `input_error`, `resource_error`, `input_resource_error` | Input, resource or retrieval construction failure |

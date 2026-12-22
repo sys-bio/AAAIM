@@ -111,8 +111,24 @@ def species_evidence(model, recommendations=None):
     return output
 
 
+def _ssx_exclusion_reason(model, reaction):
+    if not reaction.getNumReactants():
+        return "empty_reactants"
+    if not reaction.getNumProducts():
+        return "empty_products"
+    if any("biomass" in value.casefold() for value in (reaction.getId(), reaction.getName())):
+        return "biomass"
+    for side in (reaction.getListOfReactants(), reaction.getListOfProducts()):
+        for ref in side:
+            species_id = ref.getSpecies()
+            species = model.getSpecies(species_id)
+            if "biomass" in species_id.casefold() or (species is not None and "biomass" in species.getName().casefold()):
+                return "biomass"
+    return None
+
+
 def build_queries(model_path, recommendations=None, *, include_exchange_reactions=True):
-    """Build grounded queries, or retain one-sided reactions as audit rows only."""
+    """Build grounded queries and retain SSX exclusions as audit rows only."""
     from .retrieval import query_text
     from .query_enrichment import (
         DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION, TARGET_VERSION, extract_context, load_chemical_resources,
@@ -124,10 +140,12 @@ def build_queries(model_path, recommendations=None, *, include_exchange_reaction
     labels, mapping, provenance = load_chemical_resources()
     rows = []
     for reaction in model.getListOfReactions():
-        if not include_exchange_reactions and (not reaction.getNumReactants() or not reaction.getNumProducts()):
-            rows.append({"reaction_id": reaction.getId(), "display_name": reaction.getName(),
-                         "exchange_skipped": True})
-            continue
+        if not include_exchange_reactions:
+            reason = _ssx_exclusion_reason(model, reaction)
+            if reason:
+                rows.append({"reaction_id": reaction.getId(), "display_name": reaction.getName(),
+                             "exchange_skipped": True, "exclusion_reason": reason})
+                continue
         def side(refs):
             return " + ".join(("" if abs(ref.getStoichiometry() - 1) < 1e-12
                                else f"{ref.getStoichiometry():g} ") + ref.getSpecies() for ref in refs)

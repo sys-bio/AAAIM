@@ -101,6 +101,93 @@ def run(model_file, **kwargs):
         llm_model="gpt-6.1-terra", reaction_retriever=TinyRetriever(), **kwargs)
 
 
+@pytest.mark.parametrize("mode", ["reactions", "both"])
+@pytest.mark.parametrize("override", [False, True])
+def test_grounded_biomass_filter(model_file, tmp_path, monkeypatch, mode, override):
+    """REG-002: biomass metadata excludes only its containing reaction."""
+    from core.reaction import query_enrichment
+
+    doc = load_model(model_file)
+    model = doc.getModel()
+    for sid, name in (("preBiOmAsS_post", "plain"), ("named", "preBIOMASSpost"),
+                      ("H", "Proton"), ("Degrade", "Degrade")):
+        species = model.createSpecies()
+        species.setId(sid)
+        species.setName(name)
+        species.setCompartment("cell")
+        species.setConstant(False)
+        species.setHasOnlySubstanceUnits(False)
+        species.setBoundaryCondition(False)
+    cases = {
+        "preBIOMASSpost": ("plain", "a", "b"),
+        "by_name": ("prebIoMaSsPost", "a", "b"),
+        "reactant_id": ("", "preBiOmAsS_post", "b"),
+        "product_id": ("", "a", "preBiOmAsS_post"),
+        "reactant_name": ("", "named", "b"),
+        "product_name": ("", "a", "named"),
+        "atp_drain": ("", "a", "Degrade"),
+        "proton_drain": ("", "H", "Degrade"),
+    }
+    for rid, (name, lhs, rhs) in cases.items():
+        reaction = model.createReaction()
+        reaction.setId(rid)
+        reaction.setName(name)
+        reaction.setReversible(False)
+        reaction.setFast(False)
+        for ref, sid in ((reaction.createReactant(), lhs), (reaction.createProduct(), rhs)):
+            ref.setSpecies(sid)
+            ref.setStoichiometry(1)
+            ref.setConstant(True)
+    model.getReaction("first").createModifier().setSpecies("preBiOmAsS_post")
+    path = tmp_path / "biomass.xml"
+    assert libsbml.writeSBMLToFile(doc, str(path))
+    original = path.read_bytes()
+    baseline = {q["reaction_id"]: q for q in build_queries(path)}
+    extracted, retrieved, selected = [], [], []
+    actual_extract = query_enrichment.extract_context
+    evidence = TinyRetriever().retrieve("ATP")
+
+    def extract(model, reaction, *args):
+        extracted.append(reaction.getId())
+        return actual_extract(model, reaction, *args)
+
+    class Retriever:
+        def retrieve(self, query, **kwargs):
+            retrieved.append(query)
+            return evidence
+
+    def transport(body):
+        assert body["instructions"].endswith(grounded.ARTIFICIAL_SINK_INSTRUCTION)
+        selected.append(body["input"])
+        return response(valid_answer(abstain="Degrade" in body["input"]))
+
+    monkeypatch.setattr(query_enrichment, "extract_context", extract)
+    if mode == "both":
+        species_stage_stub(monkeypatch, path, pd.DataFrame(columns=["id", "annotation"]))
+    result = annotate_model(str(path), annotate=mode, llm_model="gpt-6.1-terra", reaction_retriever=Retriever(),
+                            reaction_transport=transport, include_exchange_reactions=override,
+                            save_to=str(tmp_path / "predictions"))
+    excluded = dict.fromkeys(list(cases)[:6], "biomass")
+    excluded.update(boundary="empty_reactants", formerly_omitted="empty_products")
+    if override:
+        excluded.clear()
+    eligible = sorted(set(baseline) - excluded.keys())
+    assert set(extracted) == set(eligible) and len(extracted) == len(eligible)
+    assert retrieved == [baseline[rid]["query_enrichment"]["bm25_query"] for rid in eligible]
+    assert selected == [grounded.render_input(baseline[rid]["query"], evidence) for rid in eligible]
+    rows = result.reaction_recommendations_df.set_index("id")
+    artifacts = {row["reaction_id"]: row for row in result.reaction_evidence}
+    assert set(rows.index) == set(artifacts) == set(baseline)
+    assert rows.loc[["atp_drain", "proton_drain"], "status"].tolist() == ["abstained", "abstained"]
+    assert rows.at["first", "status"] == "selected"
+    for rid, reason in excluded.items():
+        assert rows.at[rid, "status"] == "exchange_skipped"
+        assert rows.at[rid, "exclusion_reason"] == artifacts[rid]["exclusion_reason"] == reason
+        assert rows.at[rid, "annotation"] == "" and pd.isna(rows.at[rid, "biological_abstain"])
+        assert not {"query", "evidence", "provider_payload", "response"} & artifacts[rid].keys()
+    assert path.read_bytes() == original
+
+
 @pytest.mark.parametrize("include_exchange", [None, True], ids=["default", "opt_in"])
 def test_grounded_exchange_filter(tmp_path, monkeypatch, include_exchange):
     """REG-001: skip structurally one-sided reactions before retrieval."""

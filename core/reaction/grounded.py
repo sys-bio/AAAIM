@@ -190,7 +190,7 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
                "status": ("input_error" if input_error else "resource_error") if error else "planned", "biological_abstain": None,
                "error": error, "request_sha256": None}
         if query.get("exchange_skipped"):
-            row.update(status="exchange_skipped", error=None)
+            row.update(status="exchange_skipped", error=None, exclusion_reason=query["exclusion_reason"])
             artifacts.append({**query, "method": CONFIG, "source_provenance": source_provenance, "result": dict(row)})
             rows.append(row)
             continue

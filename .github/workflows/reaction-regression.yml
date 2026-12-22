@@ -25,5 +25,5 @@ jobs:
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1
           python -m pip install -r requirements.txt pytest
-      - name: Run REG-001
-        run: python -m pytest -q tests/test_public_rrf_grounded.py -k grounded_exchange_filter
+      - name: Run REG-001 and REG-002
+        run: python -m pytest -q tests/test_public_rrf_grounded.py -k "grounded_exchange_filter or grounded_biomass_filter"
