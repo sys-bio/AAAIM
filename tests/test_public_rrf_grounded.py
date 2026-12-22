@@ -721,9 +721,10 @@ def test_enrichment_public_reactions(enriched_model, tmp_path):
     assert retriever.calls[2][1] is None  # no-enrichment fallback keeps the historical call
     fields = first["query_enrichment"]
     bm, dense = fields["bm25_query"], fields["dense_query"]
-    assert bm.startswith(original)
+    assert bm.startswith("Equation: 2 a => b\nParticipants: ATP [species=a]; ADP [species=b; KEGG-compound=C00008]")
     assert "C00002" in bm and "adenosine triphosphate" not in bm
-    assert dense == "Equation: 2 a => b\nParticipants: ATP (adenosine triphosphate) [species=a; ChEBI=CHEBI:123]; ADP [species=b; KEGG-compound=C00008]"
+    assert dense == "Equation: 2 a => b\nParticipants: ATP (adenosine triphosphate) [species=a]; ADP [species=b; KEGG-compound=C00008]"
+    assert "CHEBI:" not in bm + dense
     assert "R00011" not in bm + dense
     assert "1.9.9.9" not in bm + dense and "unrelated" not in bm + dense
     assert "2.7.-.-" not in bm + dense and "1.2.x.4" not in bm + dense
@@ -759,11 +760,12 @@ def test_enrichment_public_combined_handoff_and_csv(enriched_model, monkeypatch,
     assert csv_result.recommendations_df.equals(dataframe.recommendations_df)
     assert list(combined.recommendations_df) == list(csv_result.recommendations_df) + ["match_score", "reasoning_summary"]
     a = combined.reaction_evidence[1]
-    assert a["query_enrichment"]["dense_query"] == a["query"]
-    assert a["query_enrichment"]["bm25_query"].startswith(a["query"] + "\nReaction enzymes:")
+    dense = a["query_enrichment"]["dense_query"]
+    assert "CHEBI:" not in dense
+    assert a["query_enrichment"]["bm25_query"].startswith(dense + "\nReaction enzymes:")
     assert a["query_enrichment"]["participants"][0]["mapped_alternatives"] == ("C00001", "C00003")
     assert a["query_enrichment"]["participants"][1]["conflict"]
-    assert combined.metrics["configuration"]["dense_query_version"] == "phase3d-q2-v1"
+    assert combined.metrics["configuration"]["dense_query_version"] == "phase3e-q2-no-chebi-v1"
 
     before = enriched_model.read_bytes()
     rows = combined.recommendations_df.copy()

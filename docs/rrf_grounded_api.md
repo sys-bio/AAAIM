@@ -142,16 +142,18 @@ a provider.
 
 ## Reaction-local evidence for retrieval
 
-Grounded reaction annotation automatically uses two query representations.
-BM25 receives the original equation and participant evidence plus supported
-KEGG compound mappings and eligible local EC numbers (P1). The selected
-Phase 3B epoch-1 bi-encoder receives the original equation and compact
-participant descriptions (Q2), which place accepted canonical ChEBI
-names alongside the corresponding original names and identifiers.
-Separate query representations let lexical retrieval use exact codes
-while the bi-encoder receives chemical names in context.
+See the [Phase 3E verification archive](https://github.com/janisshin/AAAIM/tree/b2182bfc73a191d51f4bccfd0a13f5cf1e3bba15/benchmark/phase3e) for the research record.
 
-Canonical names use admissible whole-species identities under the
+Grounded reaction annotation uses two query representations without literal
+ChEBI accessions. Both retain the equation, stoichiometry, reversibility,
+participant names and identifiers, and admissible direct KEGG compound IDs.
+BM25 also receives admissible mapped KEGG compounds and eligible reaction-local
+EC numbers (P1). The Phase 3B epoch-1 bi-encoder uses compact participant
+descriptions (Q2), with admissible canonical names beside the original names.
+Mapped compounds and EC suffixes are specific to BM25.
+
+ChEBI annotations remain available internally for chemical identity resolution,
+canonical names, compound mapping and audit provenance. Canonical names use admissible whole-species identities under the
 [species evidence contract](reaction_species_contract.md). Direct KEGG
 compound IDs and other baseline evidence remain in both queries. Ambiguous
 mapped alternatives and conflicting evidence are recorded in the sidecar.
