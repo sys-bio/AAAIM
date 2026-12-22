@@ -168,18 +168,24 @@ queries can still lose information at that limit.
 P1 accepts complete EC numbers from reaction EC
 CVTerms, explicitly EC-marked reaction names or identifiers, and attached
 enzyme variables or modifiers with EC CVTerms. Claims carry their source and
-syntax status in the evidence sidecar. Local EC claims have uncertain
-historical provenance and act as soft lexical evidence. RRF combines each
-component's first 100 ranks and supplies ten candidates to the existing
-grounded selector. The provider target remains the original reaction
-context. The selector chooses from the candidates or abstains. The
-validation results measure reference retrieval.
+syntax status in the evidence sidecar. RRF combines each component's first 100
+ranks and supplies the same ten ordered candidate records to the selector.
+TARGET retains the original reaction context and direct KEGG compound IDs,
+adds admissible canonical names and eligible reaction-local EC claims, and
+omits literal ChEBI accessions and newly mapped KEGG compound IDs. The EC
+claims identify their source and structural association, with historical
+provenance marked as unverified. These claims are supporting evidence.
+Modifier status alone does not establish catalysis, and EC agreement is not
+required for selection.
 
 The `query_enrichment` evidence field records both queries and serializer
 versions, chemical resource hashes, participant roles and compartments,
 mapping alternatives, and EC claims. The sidecar records a retrieval query
 digest and a separate complete provider request digest. Request identity
-includes candidate order, scores, and component ranks.
+includes the finalized TARGET, system instructions, candidate order, scores,
+component ranks, model and generation settings. The sidecar also preserves the
+original equation/participant serialization for audit. The public options and
+supported provider interface retain their existing behavior.
 
 The transitional `RetrievalResources(query_enrichment=...)` argument
 was removed. Drop it from calls. Historical Phase 3D.6 and Phase 3D.7a

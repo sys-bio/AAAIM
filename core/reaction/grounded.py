@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .deprecation import RESOURCE_HELP
 from .retrieval import CONFIG, load_retriever, sha256
 from .species_evidence import CONTRACT_VERSION, build_queries
-from .query_enrichment import DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION
+from .query_enrichment import DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION, TARGET_VERSION
 
 logger = logging.getLogger(__name__)
 
@@ -232,7 +232,8 @@ def annotate_grounded(model_file, *, species_recommendations_df=None, resources=
                       "output_tokens": sum(r.get("output_tokens", 0) for r in usage)}}
     if species_stage is not None:
         metrics["species_stage"] = species_stage
-    metrics["configuration"].update(bm25_query_version=LEXICAL_QUERY_VERSION, dense_query_version=DENSE_QUERY_VERSION)
+    metrics["configuration"].update(bm25_query_version=LEXICAL_QUERY_VERSION, dense_query_version=DENSE_QUERY_VERSION,
+                                    target_version=TARGET_VERSION)
     prefix = Path(save_to or str(model_file))
     csv_path = str(prefix) + "_reactions.csv"
     Path(csv_path).parent.mkdir(parents=True, exist_ok=True)

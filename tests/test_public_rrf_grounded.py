@@ -222,7 +222,8 @@ def test_species_status_qualifier_contract(model_file, status, qualifier, compon
     frame = pd.DataFrame([{"id": "a", "annotation": "CHEBI:123", "identity_status": status,
                            "qualifier": qualifier, "component_id": component}])
     queries = build_queries(model_file, frame)
-    assert ("ChEBI=CHEBI:123" in queries[1]["query"]) == expected
+    assert ("ChEBI=CHEBI:123" in queries[1]["original_query"]) == expected
+    assert "CHEBI:123" not in queries[1]["query"]
     assert "ATP" in queries[1]["query"]
     assert queries[1]["species_evidence"]["a"]["records"][0]["identity_status"] != "supported" or status == "supported"
 
@@ -230,12 +231,14 @@ def test_species_status_qualifier_contract(model_file, status, qualifier, compon
 def test_ties_alternatives_conflicts_legacy_and_direct_compound(model_file):
     frame = pd.DataFrame([{"id": "a", "annotation": x} for x in ["CHEBI:123", "CHEBI:123", "CHEBI:456", "KEGG:C00001"]])
     query = build_queries(model_file, frame)[1]
-    assert query["query"].count("CHEBI:123") == 1
-    assert "ChEBI=CHEBI:123,CHEBI:456" in query["query"] and "KEGG-compound=C00001" in query["query"]
+    assert query["original_query"].count("CHEBI:123") == 1
+    assert "ChEBI=CHEBI:123,CHEBI:456" in query["original_query"]
+    assert "KEGG-compound=C00001" in query["query"]
+    assert "CHEBI:" not in query["query"]
     assert query["species_evidence"]["a"]["records"][0]["identity_status"] == "legacy_unassessed"
     frame["identity_status"] = ["supported", "unresolved", "supported", "supported"]
     query = build_queries(model_file, frame)[1]
-    assert "CHEBI:123" not in query["query"]
+    assert "CHEBI:123" not in query["original_query"]
     assert query["species_evidence"]["a"]["conflicting_identifiers"] == ["CHEBI:123"]
 
 
@@ -704,6 +707,7 @@ def test_enrichment_public_reactions(enriched_model, tmp_path):
 
     def transport(payload):
         assert "Reaction enzymes:" not in payload["input"]
+        assert "Reaction-associated EC support (historical origin unverified)" in payload["input"]
         return response()
 
     result = annotate_model(str(enriched_model), annotate="reactions", reaction_retriever=retriever,
@@ -714,17 +718,19 @@ def test_enrichment_public_reactions(enriched_model, tmp_path):
     first = artifacts["first"]
     assert set(artifacts) == {"first", "boundary", "formerly_omitted"}
     assert first["result"]["status"] == "selected"
-    original = build_queries(enriched_model)[1]["query"]
-    assert first["query"] == original
-    assert first["request_sha256"] == grounded.digest(grounded.provider_payload(original, TinyRetriever().retrieve("ATP")))
-    assert "KEGG-compound=C00008" in original
+    target = build_queries(enriched_model)[1]["query"]
+    assert first["query"] == target
+    assert first["request_sha256"] == grounded.digest(grounded.provider_payload(target, TinyRetriever().retrieve("ATP")))
+    assert "KEGG-compound=C00008" in target
+    assert "adenosine triphosphate" in target and "CHEBI:" not in target and "C00002" not in target
+    assert '"association":"modifier"' in target and '"source":"SBML modifier annotation"' in target
     assert retriever.calls[2][1] is None  # no-enrichment fallback keeps the historical call
     fields = first["query_enrichment"]
     bm, dense = fields["bm25_query"], fields["dense_query"]
-    assert bm.startswith("Equation: 2 a => b\nParticipants: ATP [species=a]; ADP [species=b; KEGG-compound=C00008]")
+    assert bm.startswith(target.split("\nCanonical names", 1)[0])
     assert "C00002" in bm and "adenosine triphosphate" not in bm
     assert dense == "Equation: 2 a => b\nParticipants: ATP (adenosine triphosphate) [species=a]; ADP [species=b; KEGG-compound=C00008]"
-    assert "CHEBI:" not in bm + dense
+    assert "CHEBI:" not in bm and "C00002" not in dense
     assert "R00011" not in bm + dense
     assert "1.9.9.9" not in bm + dense and "unrelated" not in bm + dense
     assert "2.7.-.-" not in bm + dense and "1.2.x.4" not in bm + dense
@@ -760,9 +766,9 @@ def test_enrichment_public_combined_handoff_and_csv(enriched_model, monkeypatch,
     assert csv_result.recommendations_df.equals(dataframe.recommendations_df)
     assert list(combined.recommendations_df) == list(csv_result.recommendations_df) + ["match_score", "reasoning_summary"]
     a = combined.reaction_evidence[1]
-    dense = a["query_enrichment"]["dense_query"]
-    assert "CHEBI:" not in dense
-    assert a["query_enrichment"]["bm25_query"].startswith(dense + "\nReaction enzymes:")
+    assert a["query_enrichment"]["dense_query"] == a["query"].split("\nReaction-associated EC", 1)[0]
+    assert a["query_enrichment"]["bm25_query"].startswith(a["query_enrichment"]["dense_query"] + "\nReaction enzymes:")
+    assert "Canonical names" not in a["query"] and "C00003" not in a["query"]
     assert a["query_enrichment"]["participants"][0]["mapped_alternatives"] == ("C00001", "C00003")
     assert a["query_enrichment"]["participants"][1]["conflict"]
     assert combined.metrics["configuration"]["dense_query_version"] == "phase3e-q2-no-chebi-v1"
@@ -785,9 +791,19 @@ def test_enrichment_fallback_and_confirmed_target_derived():
     context = ReactionContext((Participant("s", "reactant", 2, compounds=("C00001",)),), (excluded,))
     assert context.retrieval_queries("baseline") == (
         "baseline\nMapped compounds: s [reactant; stoichiometry=2; KEGG-compound=C00001]", "baseline")
+    assert context.selector_target("baseline") == "baseline"
     assert ReactionContext().retrieval_queries("baseline") == ("baseline", "baseline")
     with pytest.raises(TypeError, match="query_enrichment"):
         retrieval.RetrievalResources("fixture", "fixture", query_enrichment="baseline")
+
+
+def test_chebi_in_species_identifier_is_removed_from_canonical_target():
+    from core.reaction.query_enrichment import Participant, ReactionContext
+
+    context = ReactionContext((Participant("s_CHEBI_123", "reactant", 1, canonical="water"),))
+    target = context.selector_target("Equation: s_CHEBI_123 => b")
+    assert "CHEBI_123" not in target
+    assert '"species":"s_"' in target
 
 
 def test_q2_falls_back_when_canonical_name_cannot_be_placed():
@@ -811,6 +827,8 @@ def test_enrichment_handles_independently_missing_mappings(enriched_model, monke
     assert ("adenosine triphosphate" in query["dense_query"]) == want_dense
     assert ("C00002" in query["bm25_query"]) == want_lexical
     assert "Reaction enzymes:" in query["bm25_query"]
+    assert ("Canonical names" in original["query"]) == want_dense
+    assert "C00002" not in original["query"]
 
 
 def test_deep_payload_diff_detects_order_settings_and_numerical_drift():

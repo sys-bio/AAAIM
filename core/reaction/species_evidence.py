@@ -114,7 +114,9 @@ def species_evidence(model, recommendations=None):
 def build_queries(model_path, recommendations=None, *, include_exchange_reactions=True):
     """Build grounded queries, or retain one-sided reactions as audit rows only."""
     from .retrieval import query_text
-    from .query_enrichment import DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION, extract_context, load_chemical_resources
+    from .query_enrichment import (
+        DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION, TARGET_VERSION, extract_context, load_chemical_resources,
+    )
 
     document = load_model(model_path)
     model = document.getModel()
@@ -146,7 +148,8 @@ def build_queries(model_path, recommendations=None, *, include_exchange_reaction
         context = extract_context(model, reaction, species, labels, mapping)
         bm25, dense = context.retrieval_queries(original)
         rows.append({"reaction_id": reaction.getId(), "display_name": reaction.getName(),
-            "reaction_equation": equation, "query": original,
+            "reaction_equation": equation, "query": context.selector_target(original),
+            "original_query": original, "target_version": TARGET_VERSION,
             "species_evidence": {sid: species[sid] for sid in ids},
             "query_enrichment": {
                 "bm25_version": LEXICAL_QUERY_VERSION, "dense_version": DENSE_QUERY_VERSION,
