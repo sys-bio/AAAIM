@@ -17,7 +17,22 @@ from .query_enrichment import DENSE_QUERY_VERSION, LEXICAL_QUERY_VERSION, TARGET
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_INSTRUCTIONS = "You annotate one biochemical reaction using only the supplied TARGET and EVIDENCE records. Do not use recalled knowledge, external tools, web search, or identifiers absent from EVIDENCE. If you answer, predicted_kegg_id must be the kegg_id at selected_evidence_rank, and supporting_evidence_ids must name one or more supplied evidence_id values including that selected record. If the evidence is insufficient, abstain. Return only the required structured response."
+ARTIFICIAL_SINK_INSTRUCTION = (
+    "Abstain if the target represents an artificial sink, demand, exchange, or bookkeeping reaction rather than "
+    "a specific biochemical transformation. This includes reactions that represent unspecified consumption or "
+    "production of a species using artificial placeholder participants."
+)
+SYSTEM_INSTRUCTIONS = (
+    "You annotate one biochemical reaction using only the supplied TARGET and EVIDENCE records. "
+    "Do not use recalled knowledge, external tools, web search, or identifiers absent from EVIDENCE. "
+    "If you answer, predicted_kegg_id must be the kegg_id at selected_evidence_rank, and supporting_evidence_ids "
+    "must name one or more supplied evidence_id values including that selected record. "
+    "If the evidence is insufficient, abstain. Return only the required structured response. "
+    "When abstaining, set abstain to true, predicted_kegg_id and selected_evidence_rank to null, "
+    "and supporting_evidence_ids to an empty list. Give a nonempty abstention_reason and "
+    "reasoning_summary. Abstain when the supplied evidence cannot distinguish the candidates. "
+    + ARTIFICIAL_SINK_INSTRUCTION
+)
 VISIBLE_FIELDS = ("evidence_id", "kegg_id", "fused_rank", "fused_score", "bm25_rank",
                   "trained_biencoder_rank", "name", "definition", "equation", "enzyme", "rclass", "brite")
 

@@ -708,6 +708,7 @@ def test_enrichment_public_reactions(enriched_model, tmp_path):
     def transport(payload):
         assert "Reaction enzymes:" not in payload["input"]
         assert "Reaction-associated EC support (historical origin unverified)" in payload["input"]
+        assert "supporting_evidence_ids to an empty list" in payload["instructions"]
         return response()
 
     result = annotate_model(str(enriched_model), annotate="reactions", reaction_retriever=retriever,
@@ -829,6 +830,21 @@ def test_enrichment_handles_independently_missing_mappings(enriched_model, monke
     assert "Reaction enzymes:" in query["bm25_query"]
     assert ("Canonical names" in original["query"]) == want_dense
     assert "C00002" not in original["query"]
+
+
+def test_request_identity_covers_target_instructions_and_ordered_evidence(monkeypatch):
+    assert grounded.SYSTEM_INSTRUCTIONS.endswith(
+        "Abstain if the target represents an artificial sink, demand, exchange, or bookkeeping reaction rather than "
+        "a specific biochemical transformation. This includes reactions that represent unspecified consumption or "
+        "production of a species using artificial placeholder participants."
+    )
+    evidence = TinyRetriever().retrieve("ATP")
+    base = grounded.provider_payload("ATP => ADP", evidence)
+    changed_target = grounded.provider_payload("2 ATP => ADP", evidence)
+    changed_evidence = grounded.provider_payload("ATP => ADP", list(reversed(evidence)))
+    monkeypatch.setattr(grounded, "SYSTEM_INSTRUCTIONS", grounded.SYSTEM_INSTRUCTIONS + " Fixture.")
+    changed_instructions = grounded.provider_payload("ATP => ADP", evidence)
+    assert len({grounded.digest(body) for body in (base, changed_target, changed_evidence, changed_instructions)}) == 4
 
 
 def test_deep_payload_diff_detects_order_settings_and_numerical_drift():

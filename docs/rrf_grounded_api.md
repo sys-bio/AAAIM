@@ -261,6 +261,13 @@ hashes, paths, species status records and resource provenance stay in sidecars.
 Responses use strict `GroundedAnnotation` JSON schema, followed by semantic
 checking of identifiers, ranks, citations, selection/abstention consistency,
 and a nonempty summary. All technical failures have `biological_abstain=None`.
+When abstaining, the selector must set `abstain=true`, use null for
+`predicted_kegg_id` and `selected_evidence_rank`, return an empty
+`supporting_evidence_ids` list, and supply a nonempty reason and summary.
+Selections must cite the offered candidate and its exact rank. The explicit
+instruction restates the existing validator contract. The selector is
+also instructed to abstain on artificial sinks, demand, exchange and
+bookkeeping reactions that lack a specific biochemical transformation.
 
 | Status | Meaning |
 | --- | --- |
