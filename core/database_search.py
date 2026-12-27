@@ -21,6 +21,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 import pickle
+import unicodedata
 from typing import Any, Dict, List, Mapping, Optional, Set, Tuple
 from dataclasses import dataclass
 import logging
@@ -481,9 +482,27 @@ def load_kegg_parsed_reactions_dict() -> Dict[str, Dict[str, Any]]:
     return _KEGG_PARSED_REACTIONS_DICT
 
 
+# The reference names spell Greek letters out, e.g. "beta-alanine".
+_GREEK_LETTER_NAMES = {
+    "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon",
+    "ζ": "zeta", "η": "eta", "θ": "theta", "ι": "iota", "κ": "kappa",
+    "λ": "lambda", "μ": "mu", "ν": "nu", "ξ": "xi", "ο": "omicron",
+    "π": "pi", "ρ": "rho", "σ": "sigma", "ς": "sigma", "τ": "tau",
+    "υ": "upsilon", "φ": "phi", "χ": "chi", "ψ": "psi", "ω": "omega",
+}
+_GREEK_TO_LATIN = str.maketrans({
+    **_GREEK_LETTER_NAMES,
+    **{letter.upper(): name for letter, name in _GREEK_LETTER_NAMES.items()},
+})
+
+
 def remove_symbols(text: str) -> str:
     """
     Remove all characters except numbers and letters.
+
+    Greek letters are spelled out, and superscript and subscript digits become
+    plain digits. Dropping them would turn "β-alanine" into "alanine" and "CO₂"
+    into "CO", which are the names of other compounds.
 
     Args:
         text: Input text to clean
@@ -491,6 +510,8 @@ def remove_symbols(text: str) -> str:
     Returns:
         Text with only alphanumeric characters
     """
+    if not text.isascii():
+        text = unicodedata.normalize("NFKD", text).translate(_GREEK_TO_LATIN)
     return re.sub(r'[^a-zA-Z0-9]', '', text)
 
 
