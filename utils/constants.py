@@ -179,16 +179,19 @@ MODEL_FORMAT_PLUGINS = {
 # Annotation URI Patterns
 CHEBI_URI_PATTERNS = [
     r'http[s]?://identifiers\.org/chebi/CHEBI:(\d+)',
+    r"""(?<![^\s"'<>])https?://identifiers\.org/(?i:chebi):([0-9]+)(?=["'<>]|\Z)""",
     r'urn:miriam:chebi:CHEBI:(\d+)'
 ]
 
 NCBIGENE_URI_PATTERNS = [
     r'http[s]?://identifiers\.org/ncbigene/(\d+)',
+    r"""(?<![^\s"'<>])https?://identifiers\.org/ncbigene:([0-9]+)(?=["'<>]|\Z)""",
     r'urn:miriam:ncbigene:(\d+)'
 ]
 
 UNIPROT_URI_PATTERNS = [
     r'http[s]?://identifiers\.org/uniprot/(\w+)',
+    r"""(?<![^\s"'<>])https?://identifiers\.org/uniprot:([A-Za-z0-9]+)(?=["'<>]|\Z)""",
     r'urn:miriam:uniprot:(\w+)'
 ]
 
