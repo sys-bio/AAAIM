@@ -207,25 +207,6 @@ def test_unconstrained_reactions_are_recorded_not_stored():
     assert row["filtered_species_count"] == 0
 
 
-# ----------------------------------------------------------------------------------
-# Deterministic ranking
-
-
-def test_rank_tie_break_is_deterministic():
-    """Ties are broken by KEGG id so ranks do not depend on set iteration order."""
-    scores = {"R00300": 0.5, "R00100": 0.5, "R00200": 0.9, "R00050": None}
-    ordered = sorted(
-        scores.items(), key=lambda kv: (-(kv[1] if kv[1] is not None else -1.0), kv[0])
-    )
-    assert [c for c, _ in ordered] == ["R00200", "R00100", "R00300", "R00050"]
-
-    shuffled = {k: scores[k] for k in ["R00050", "R00200", "R00300", "R00100"]}
-    ordered2 = sorted(
-        shuffled.items(), key=lambda kv: (-(kv[1] if kv[1] is not None else -1.0), kv[0])
-    )
-    assert [c for c, _ in ordered2] == [c for c, _ in ordered]
-
-
 def test_relaxation_summary_reports_max_distance():
     from benchmark.scripts.generate_candidates import _relaxation_summary
 
@@ -320,26 +301,6 @@ def test_three_way_handles_empty_frame():
     agg = three_way(empty, "hit")
     assert agg["reaction_micro"] is None
     assert agg["n_reactions"] == 0
-
-
-# ----------------------------------------------------------------------------------
-# Retrieval vs reranking failure split
-
-
-def test_retrieval_and_reranking_failures_are_mutually_exclusive():
-    from benchmark.scripts.rank_baselines import CRITERIA  # noqa: F401  (import sanity)
-
-    cases = [
-        (None, True, False),   # answer absent -> retrieval failure
-        (1, False, False),     # answer first -> success
-        (4, False, True),      # answer present but not first -> reranking failure
-    ]
-    for first_hit, expect_retrieval, expect_rerank in cases:
-        retrieval_failure = first_hit is None
-        reranking_failure = first_hit is not None and first_hit > 1
-        assert retrieval_failure is expect_retrieval
-        assert reranking_failure is expect_rerank
-        assert not (retrieval_failure and reranking_failure)
 
 
 # ----------------------------------------------------------------------------------

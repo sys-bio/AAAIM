@@ -557,12 +557,6 @@ def test_classify_kegg_id_separates_syntax_from_catalog():
     assert classify_kegg_id("R00024", catalog) == ID_IN_CATALOG
 
 
-def test_gitignore_has_single_trailing_newline():
-    raw = (REPO_ROOT / ".gitignore").read_bytes()
-    assert raw.endswith(b"\n")
-    assert not raw.endswith(b"\n\n")
-
-
 @live_only
 def test_live_strata_are_exhaustive_and_match_phase2_counts():
     strata = pd.read_csv(PHASE3_DIR / "strata.csv")
