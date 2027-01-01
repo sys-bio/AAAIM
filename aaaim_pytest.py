@@ -67,6 +67,8 @@ class Suite:
             self.environment.setenv(name, value)
         if not self.config.getoption("allow_gpu"):
             self.environment.setenv("CUDA_VISIBLE_DEVICES", "")
+        # Python imports and pytest assertion rewriting can run without bytecode caches.
+        self.environment.setattr(sys, "dont_write_bytecode", True)
         sys.addaudithook(self.audit)
 
     def pytest_unconfigure(self, config):
@@ -90,11 +92,10 @@ class Suite:
 
     def check_write(self, raw_path):
         if isinstance(raw_path, (str, bytes, os.PathLike)):
-            path = Path(os.fsdecode(raw_path)).resolve()
-            if any(path.is_relative_to(root) for root in self.protected):
-                # CPython and pytest may write disposable bytecode caches.
-                if "__pycache__" not in path.parts:
-                    raise RuntimeError(f"AAAIM tests protect scientific artifacts: {path}")
+            path = Path(os.path.abspath(os.fsdecode(raw_path)))
+            resolved = path.resolve()
+            if any(path.is_relative_to(root) or resolved.is_relative_to(root) for root in self.protected):
+                raise RuntimeError(f"AAAIM tests protect scientific artifacts: {path}")
 
     @staticmethod
     def check_network(event, args):

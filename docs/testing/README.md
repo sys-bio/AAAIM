@@ -63,12 +63,16 @@ A deselected test belongs to another group or was removed by the requested
 filter. A skip means a selected case did not run and should have a reason in
 `-ra` output. An unknown marker or a failing ordinary test fails the job.
 
-Tests use blocked external sockets during collection and during offline
-execution. Loopback is available. On hosted runners, a network namespace also
-isolates native code and child processes. The Python guard on local runs applies
-to operations audited in the pytest process. The hosted job makes `benchmark/`
-and `data/` read-only during tests and checks the tracked files after execution.
-The local guard rejects Python writes to those trees and explicitly configured
-local artifact roots. Write regression outputs to `tmp_path` and use copies when
-a test needs to corrupt an artifact. Keep existing checksum and experiment
-authorization checks in place.
+On local runs, the Python audit hook protects audited operations in the
+pytest process during collection and offline execution. It does not sandbox
+child processes or native networking. The hosted workflow puts pytest and its
+child processes in a separate network namespace with loopback as its only
+interface, covering native sockets too.
+
+The hosted job makes `benchmark/` and `data/` read-only during tests and
+checks tracked files afterward. The local audit hook rejects audited Python
+writes to those trees and explicitly configured local artifact roots, including
+paths under `__pycache__`. Pytest and Python imports run without writing bytecode
+caches during the session. Write regression outputs to `tmp_path` and use
+copies when a test needs to corrupt an artifact. Keep existing checksum and
+experiment authorization checks in place.

@@ -21,11 +21,13 @@ The three approved removals were an end-of-file formatting check, an inline
 sort of a literal score mapping, and two inline failure predicates. The
 implementation tests for ranking and failure accounting remain. Four tests
 cover the new boundaries for DNS, socket connections, loopback, and artifact writes.
-The resulting inventory is 540 functions and 677 parametrized cases.
+The initial implementation had 540 functions and 677 parametrized cases.
+Phase 4 added three safeguard functions and four cases, bringing the inventory
+to 543 functions and 681 cases.
 
 | Group | Cases | Selection basis |
 | --- | ---: | --- |
-| A | 601 | Bounded offline tests and tracked references |
+| A | 605 | Bounded offline tests and tracked references |
 | B | 24 | Larger general-purpose audits, retrieval parity, or preinstalled artifacts |
 | C | 0 | No retained pytest case calls a real provider |
 | D | 52 | Named historical experiments |
@@ -83,11 +85,14 @@ runner's clean Python 3.12 environment. It does not use the overlay.
 | Group A, fresh checkout, local pinned overlay | 601 | 0 | 0 | 0 | 76 | 37.96 s |
 | Group B, training-population integrity case | 1 | 0 | 0 | 0 | 676 | 11.14 s |
 
-All REG-001 and REG-002 cases passed in Group A. The rule-based integration
-test emitted its existing deprecation warning. The hosted Group B selector
-collected eight cases. Collection for each of the seven named studies was
-verified without executing the studies. The selected groups were disjoint,
-and their union matched every one of the 677 registered case IDs.
+Group A was executed in full, including all REG-001 and REG-002 cases. The
+rule-based integration test emitted its existing deprecation warning. Group B
+was partially executed. One training-population integrity case ran, and the
+hosted Group B selector collected eight cases. Group D was collection-verified
+for each of the seven named studies and was not executed. Group C authorization
+was tested with synthetic probes, and the repository had zero retained live
+pytest cases. The initial selected groups were disjoint and matched all 677
+case IDs in the Phase 3 register.
 
 An unmarked injected failure returned pytest status 1, and strict collection
 rejected an unknown marker. Synthetic probes verified that collection stays
@@ -100,3 +105,18 @@ Hosted results and installation timing appear in the
 The fork's default branch lacks the workflow file at the verified revision,
 so the hosted Group B dispatch was left for after default-branch integration.
 [GitHub manual workflow requirements](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)
+
+## Phase 4 hardening
+
+The write guard now treats every path under a protected artifact root equally.
+It suppresses optional bytecode caches during the pytest session. Synthetic
+tests verify that cache-shaped paths cannot be written or replaced, that
+imports from a protected directory still work, and that Python audit hooks
+remain process-local. The hosted regression also checks that a subprocess
+inherits an isolated network namespace with only loopback.
+
+The focused safeguard and EC eligibility run passed all 14 cases. The full
+local Group A run passed all 605 cases in 37.47 seconds, with zero failures
+or skips and 76 deselected cases. Groups B, C, and D were outside the Phase 4
+execution scope. The scientific trees had no tracked changes before or after
+the run.

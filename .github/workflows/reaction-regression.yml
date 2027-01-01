@@ -50,12 +50,13 @@ jobs:
             suite=(--suite=extended -m 'not local_artifacts and not gpu')
           fi
           chmod -R a-w benchmark data
+          host_network_namespace=$(readlink /proc/self/ns/net)
           # Isolate child processes and native sockets, then run pytest as the checkout owner.
           sudo unshare --net -- bash -euc '
             ip link set lo up
             exec runuser -u "$1" -- env PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
-              OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 "LD_LIBRARY_PATH=$2" "${@:3}"
-          ' _ "$USER" "${LD_LIBRARY_PATH:-}" "$(command -v python)" -m pytest -ra -q -p no:cacheprovider \
+              OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 "LD_LIBRARY_PATH=$2" "AAAIM_HOST_NETWORK_NAMESPACE=$3" "${@:4}"
+          ' _ "$USER" "${LD_LIBRARY_PATH:-}" "$host_network_namespace" "$(command -v python)" -m pytest -ra -q -p no:cacheprovider \
             --durations=10 --basetemp "$RUNNER_TEMP/aaaim-pytest" "${suite[@]}" \
             | tee "$RUNNER_TEMP/aaaim-pytest.log"
       - name: Report test results and verify tracked scientific files
