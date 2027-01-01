@@ -703,6 +703,7 @@ def test_reaction_writer_retains_same_uri_under_distinct_qualifiers(model_file, 
     assert second.getModel().getReaction("first").getAnnotationString() == reaction.getAnnotationString()
 
 
+@pytest.mark.slow
 def test_frozen_validation_components_fusion_parity():
     """Only frozen validation queries/rankings; no split, labels or test data."""
     import lzma
@@ -941,6 +942,7 @@ def test_deep_payload_diff_detects_order_settings_and_numerical_drift():
     assert {r["field"] for r in differences(before, after)} == {"/model", "/evidence/0/score", "/evidence/1/score"}
 
 
+@pytest.mark.local_artifacts
 def test_verified_encoder_cpu_fixture_when_installed():
     """Optional local resource test. No download; six tiny texts, not benchmark inference."""
     import os
@@ -987,6 +989,8 @@ def test_actual_sdk_transport_sends_complete_planned_body_without_retries(monkey
         client.close()
 
 
+@pytest.mark.local_artifacts
+@pytest.mark.slow
 def test_full_catalog_cpu_public_dry_run_when_requested(enriched_model):
     """Opt-in actual selected retriever on synthetic unseen SBML; no benchmark data."""
     import os

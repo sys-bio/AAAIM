@@ -64,6 +64,7 @@ def test_query_must_be_validation_only_and_exact(index):
         index.query_for("not", "present")
 
 
+@pytest.mark.study_specific("grounded-smoke")
 def test_mechanical_sample_has_all_strata_and_both_presence_states(plan):
     samples = plan["samples"]
     answers = plan["answer_key"]
@@ -192,6 +193,7 @@ def test_manifest_verification_is_read_only(tmp_path):
         grounded.REPO_ROOT = original_root
 
 
+@pytest.mark.study_specific("grounded-smoke")
 def test_deterministic_artifact_rebuilds(plan, tmp_path):
     first = tmp_path / "first"
     second = tmp_path / "second"

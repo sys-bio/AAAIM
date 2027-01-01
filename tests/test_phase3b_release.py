@@ -14,6 +14,7 @@ def _write_jsonl(path: Path, rows):
     path.write_text("".join(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in rows), encoding="utf-8", newline="\n")
 
 
+@pytest.mark.local_artifacts
 def test_selected_checkpoint_and_committed_metadata_match_expected_values():
     actual = release.verify_selected_checkpoint()
     assert actual["selected_epoch"] == 1
@@ -149,6 +150,7 @@ def test_restoration_path_uses_extracted_archive_and_reproduces_rankings(tmp_pat
     registry = tmp_path / "registry.json"
     registry.write_text(json.dumps({"restoration": {}}), encoding="utf-8")
     monkeypatch.setattr(release, "DIST_DIR", tmp_path)
+    monkeypatch.setattr(release, "PHASE3_DIR", tmp_path)
     monkeypatch.setattr(release, "ARCHIVE_REGISTRY", registry)
     monkeypatch.setattr(release, "SELECTED_RANKINGS", expected_path)
     monkeypatch.setattr(release, "EXPECTED_RANKING_SHA256", "expected")

@@ -194,6 +194,7 @@ def test_limit_changes_model_specific_cache_identity_and_resume_plan_guard(tmp_p
         budget.RunState(second, tmp_path / "state")
 
 
+@pytest.mark.study_specific("luna-output-budget")
 def test_all_541_attempts_fit_even_with_every_reservation_retained(tmp_path, evidence):
     plan = tmp_path / "plan"
     rows = write_plan(plan, evidence, count=541)
@@ -206,6 +207,8 @@ def test_all_541_attempts_fit_even_with_every_reservation_retained(tmp_path, evi
     assert all(row["biological_abstain"] is None for row in resumed.coverage())
 
 
+@pytest.mark.study_specific("luna-output-budget")
+@pytest.mark.local_artifacts
 def test_real_frozen_541_requests_change_only_output_limit():
     source = original.REPO_ROOT / "tests/useCase/results/MODEL2507280001/selected_rrf_analysis"
     if not source.exists():
@@ -221,6 +224,8 @@ def test_real_frozen_541_requests_change_only_output_limit():
         assert body == old["provider_payload"]
 
 
+@pytest.mark.study_specific("luna-output-budget")
+@pytest.mark.local_artifacts
 def test_actual_both_541_plans_survive_incomplete_results_and_retained_reservations(tmp_path):
     base = original.REPO_ROOT / "tests/useCase/results/MODEL2507280001"
     out = base / "selected_rrf_output_budget_20261107"

@@ -536,6 +536,7 @@ def _digests(paths) -> dict:
     return {str(p): audit_phase2.sha256_file(p) for p in paths}
 
 
+@pytest.mark.slow
 @live_only
 def test_successful_verification_leaves_committed_artifacts_byte_identical(monkeypatch):
     before = _digests(_committed_phase2_paths())
@@ -550,6 +551,7 @@ def test_successful_verification_leaves_committed_artifacts_byte_identical(monke
     assert _digests(_committed_phase2_paths()) == before
 
 
+@pytest.mark.slow
 @live_only
 def test_failed_verification_leaves_committed_artifacts_byte_identical(
         monkeypatch, tmp_path):
@@ -560,6 +562,7 @@ def test_failed_verification_leaves_committed_artifacts_byte_identical(
     assert _digests(_committed_phase2_paths()) == before
 
 
+@pytest.mark.slow
 @live_only
 def test_freeze_verify_leaves_committed_artifacts_byte_identical(monkeypatch):
     from benchmark.scripts import freeze_phase2
@@ -570,6 +573,7 @@ def test_freeze_verify_leaves_committed_artifacts_byte_identical(monkeypatch):
     assert _digests(_committed_phase2_paths()) == before
 
 
+@pytest.mark.slow
 @live_only
 def test_live_artifacts_pass_every_invariant():
     summary = audit_phase2.audit(
@@ -638,6 +642,7 @@ def test_live_candidate_rows_are_unique_and_concentrated():
     assert weak["pct_retrievable_exact"] < 20.0
 
 
+@pytest.mark.slow
 @live_only
 def test_live_manifest_is_deterministic_and_verifies():
     """The manifest must be byte-reproducible and must catch a tampered artifact."""
@@ -700,6 +705,8 @@ def test_live_phase1_inputs_unchanged_by_phase2():
     assert len(checked) == len(recorded) >= 10
 
 
+@pytest.mark.local_artifacts
+@pytest.mark.slow
 @live_only
 @pytest.mark.skipif(not _CACHE_ZIP.exists(), reason="cache zip not packed yet")
 def test_live_cache_archive_restores_and_reassembles():
