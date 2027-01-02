@@ -32,6 +32,7 @@ def bundle(tmp_path_factory):
     return out, result
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_exact_60_unique_validation_reactions_and_category_quotas(bundle):
     out, _ = bundle
     rows = _csv(out / "formal_audit_sample.csv")
@@ -42,6 +43,7 @@ def test_exact_60_unique_validation_reactions_and_category_quotas(bundle):
     assert counts == sampling.CATEGORY_QUOTAS
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_stable_prompt1_audit_ids_are_reused(bundle, frozen_rows):
     out, _ = bundle
     expected = {(row["model_id"], row["reaction_id"]): row["audit_id"] for row in frozen_rows}
@@ -165,6 +167,7 @@ def test_multilabel_parsing_is_used_for_mechanical_eligibility(frozen_rows):
     assert sampling.SUSPICION_RULES[0] in sampling.suspicion_rules(multi, False)
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_csv_jsonl_crosswalk_and_blinded_artifacts_align_exactly(bundle):
     out, _ = bundle
     formal = _csv(out / "formal_audit_sample.csv")
@@ -175,6 +178,7 @@ def test_csv_jsonl_crosswalk_and_blinded_artifacts_align_exactly(bundle):
     assert keyset(formal) == keyset(crosswalk) == keyset(blinded)
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_blinded_skeleton_has_allowlist_only_and_distinct_deterministic_order(bundle):
     out, _ = bundle
     blinded = _csv(out / "formal_audit_blinded_order.csv")
@@ -190,6 +194,7 @@ def test_blinded_skeleton_has_allowlist_only_and_distinct_deterministic_order(bu
     assert blind_order == [row["audit_id"] for row in sampling._blinded_rows(bundle[1]["selected"])]
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_byte_identical_rebuilds(tmp_path):
     first, second = tmp_path / "first", tmp_path / "second"
     sampling.build_sampling_bundle(first)
@@ -201,7 +206,8 @@ def test_byte_identical_rebuilds(tmp_path):
 
 def test_manifest_verification_is_read_only(tmp_path):
     out = tmp_path / "manifested"
-    sampling.build_twice(out)
+    sampling.build_sampling_bundle(out)
+    sampling.write_artifact_manifest(out, list(out.iterdir()))
     manifest = out / "artifact_manifest.json"
     before = manifest.read_bytes()
     assert sampling.verify_manifest(out) == []
@@ -212,6 +218,7 @@ def test_prompt1_and_earlier_frozen_artifacts_are_unchanged():
     sampling.verify_frozen_sources()
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_no_review_packets_or_biological_judgments_created(bundle):
     out, _ = bundle
     assert not any("pass1" in path.name.lower() or "pass2" in path.name.lower() for path in out.iterdir())

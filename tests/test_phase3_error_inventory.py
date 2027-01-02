@@ -24,6 +24,7 @@ def bundle(tmp_path_factory):
     return out, summary, rows
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_exact_frozen_accounting_and_unique_validation_keys(bundle):
     _, summary, rows = bundle
     assert len(rows) == summary["total"] == 163
@@ -38,6 +39,7 @@ def test_exact_frozen_accounting_and_unique_validation_keys(bundle):
     assert summary["compliance_cases"] == 2
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_noncorrrect_subsets_are_complete_and_disjoint(bundle):
     out, _, _ = bundle
     noncorrect = _csv_rows(out / "phase3c_noncorrect_review.csv")
@@ -54,6 +56,7 @@ def test_noncorrrect_subsets_are_complete_and_disjoint(bundle):
     assert {row["phase3c_abstain"] for row in abstentions} == {"true"}
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_two_compliance_cases_are_cited_abstentions(bundle):
     out, _, _ = bundle
     cases = _csv_rows(out / "phase3c_compliance_cases.csv")
@@ -74,6 +77,7 @@ def test_multilabel_parser_accepts_semicolon_and_legacy_pipe_without_loss(bundle
     assert all(len(inventory.parse_multilabel_kegg_ids(row["ground_truth_kegg_ids"])) == int(row["ground_truth_id_count"]) for row in rows)
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_stable_audit_ids_and_retrieval_states(bundle):
     _, _, rows = bundle
     assert [row["audit_id"] for row in rows] == [f"P3EA{number:04d}" for number in range(1, 164)]
@@ -84,6 +88,7 @@ def test_stable_audit_ids_and_retrieval_states(bundle):
     }
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_review_cases_have_complete_frozen_top10_and_blank_human_fields(bundle):
     out, _, _ = bundle
     rows = _csv_rows(out / "phase3c_noncorrect_review.csv")
@@ -125,6 +130,7 @@ def test_frozen_source_hashes_are_unchanged():
     inventory.verify_sources()
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_method_disagreement_inventory_matches_summary(bundle):
     out, summary, rows = bundle
     disagreements = _csv_rows(out / "all_method_disagreements.csv")
@@ -147,6 +153,7 @@ def test_mechanical_categories_separate_abstentions_from_selections(bundle):
             assert category.startswith("incorrect_")
 
 
+@pytest.mark.study_specific("reaction-error-audit")
 def test_bundle_rebuild_is_byte_deterministic(tmp_path):
     first, second = tmp_path / "first", tmp_path / "second"
     inventory.build_inventory_bundle(first)
@@ -158,7 +165,8 @@ def test_bundle_rebuild_is_byte_deterministic(tmp_path):
 
 def test_manifest_verification_is_read_only(tmp_path):
     out = tmp_path / "manifested"
-    inventory.build_twice(out)
+    inventory.build_inventory_bundle(out)
+    inventory.write_manifest(out)
     manifest = out / "artifact_manifest.json"
     before = manifest.read_bytes()
     assert inventory.verify_manifest(out) == []

@@ -41,6 +41,8 @@ def bundle(tmp_path_factory):
     return out, bundles
 
 
+@pytest.mark.study_specific("reaction-error-audit")
+@pytest.mark.local_artifacts
 def test_exact_case_counts_alignment_and_blinded_order(bundle):
     out, bundles = bundle
     pass1, pass2 = bundles["pass1"], bundles["pass2"]
@@ -52,6 +54,8 @@ def test_exact_case_counts_alignment_and_blinded_order(bundle):
     assert _load(out / "formal_pass1_data.json")["dataset_digest"] == pass1["dataset_digest"]
 
 
+@pytest.mark.study_specific("reaction-error-audit")
+@pytest.mark.local_artifacts
 def test_browse_all_partition_and_formal_membership(bundle):
     cases = bundle[1]["browse"]["cases"]
     assert len(cases) == 61
@@ -61,6 +65,8 @@ def test_browse_all_partition_and_formal_membership(bundle):
     assert all(case["facets"]["formal_sample_inclusion"] in {True, False} for case in cases)
 
 
+@pytest.mark.study_specific("reaction-error-audit")
+@pytest.mark.local_artifacts
 def test_supplemental_e12_is_separate_training_case(bundle):
     bundles = bundle[1]
     supplemental = bundles["supplemental"]["cases"][0]
@@ -76,12 +82,14 @@ def test_supplemental_e12_is_separate_training_case(bundle):
     assert "no new inference" in supplemental["existing_method_results_status"].lower()
 
 
+@pytest.mark.local_artifacts
 def test_no_held_out_rows_or_labels(bundle):
     config = _load(bundle[0] / "reviewer_build_config.json")
     assert config["test_rows_loaded"] == config["test_labels_loaded"] == 0
     assert all(case["model_id"] != "test" for data in bundle[1].values() for case in data["cases"])
 
 
+@pytest.mark.local_artifacts
 def test_complete_reaction_side_display_data(bundle):
     cases = [*bundle[1]["pass1"]["cases"], *bundle[1]["browse"]["cases"], *bundle[1]["supplemental"]["cases"]]
     for case in cases:
@@ -99,6 +107,7 @@ def test_complete_reaction_side_display_data(bundle):
             }
 
 
+@pytest.mark.local_artifacts
 def test_catalog_backed_labels_are_readable_and_multilabels_are_separate(bundle):
     cases = bundle[1]["pass1"]["cases"]
     assert any(len(case["existing_labels"]) > 1 for case in cases)
@@ -112,6 +121,7 @@ def test_catalog_backed_labels_are_readable_and_multilabels_are_separate(bundle)
                 assert card["catalog_status"] == "absent_from_frozen_catalog"
 
 
+@pytest.mark.local_artifacts
 def test_missing_data_is_explicit_and_json_has_no_nan(bundle):
     out, bundles = bundle
     assert any(case["model_reaction"]["reaction_name"] is None for case in bundles["pass1"]["cases"])
@@ -129,6 +139,7 @@ def test_embedded_json_escaping_blocks_script_injection():
     assert "\\u003c" in encoded and "\\u0026" in encoded
 
 
+@pytest.mark.local_artifacts
 def test_offline_resources_csp_and_unique_static_ids(bundle):
     out = bundle[0]
     for name in ("index.html", "formal_pass1.html", "formal_pass2.html", "browse_phase3c_noncorrect.html", "supplemental_cases.html"):
@@ -146,12 +157,14 @@ def test_offline_resources_csp_and_unique_static_ids(bundle):
         assert "fetch(" not in text and "XMLHttpRequest" not in text and "WebSocket(" not in text
 
 
+@pytest.mark.local_artifacts
 def test_no_secrets_or_raw_provider_metadata(bundle):
     combined = "\n".join((bundle[0] / name).read_text(encoding="utf-8") for name in reviewer.TRACKED_OUTPUTS).lower()
     for token in ("api_key", "openai_api_key", "authorization: bearer", "langsmith", ".env", "provider_payload", "files_url", "download_url"):
         assert token not in combined
 
 
+@pytest.mark.local_artifacts
 def test_pass1_physical_blinding_and_allowlist(bundle):
     out, bundles = bundle
     reviewer.assert_pass1_blinded(bundles["pass1"])
@@ -164,6 +177,7 @@ def test_pass1_physical_blinding_and_allowlist(bundle):
         assert token not in combined
 
 
+@pytest.mark.local_artifacts
 def test_known_nonlabel_prediction_values_are_absent_from_pass1(bundle):
     pass1 = bundle[1]["pass1"]
     pass2 = bundle[1]["pass2"]
@@ -191,8 +205,13 @@ def _valid_incomplete(pass1):
     return payload
 
 
-def test_valid_incomplete_checkpoint_and_completed_import_validation(bundle):
-    pass1 = bundle[1]["pass1"]
+@pytest.fixture(scope="module")
+def frozen_pass1():
+    return _load(reviewer.OUT / "formal_pass1_data.json")
+
+
+def test_valid_incomplete_checkpoint_and_completed_import_validation(frozen_pass1):
+    pass1 = frozen_pass1
     incomplete = _valid_incomplete(pass1)
     assert reviewer.validate_pass1_export(incomplete, pass1, require_complete=False) == []
     assert "all 60 Pass 1 reviews must be complete" in reviewer.validate_pass1_export(incomplete, pass1, require_complete=True)
@@ -206,8 +225,8 @@ def test_valid_incomplete_checkpoint_and_completed_import_validation(bundle):
 
 
 @pytest.mark.parametrize("mutation", ["digest", "duplicate", "malformed", "verdict", "required"])
-def test_pass1_validator_rejects_bad_imports(bundle, mutation):
-    pass1 = bundle[1]["pass1"]
+def test_pass1_validator_rejects_bad_imports(frozen_pass1, mutation):
+    pass1 = frozen_pass1
     payload = _valid_incomplete(pass1)
     if mutation == "digest": payload["dataset_digest"] = "0" * 64
     elif mutation == "duplicate": payload["reviews"][1]["audit_id"] = payload["reviews"][0]["audit_id"]
@@ -217,6 +236,7 @@ def test_pass1_validator_rejects_bad_imports(bundle, mutation):
     assert reviewer.validate_pass1_export(payload, pass1)
 
 
+@pytest.mark.local_artifacts
 def test_pass2_gate_import_lock_and_no_initial_case_display(bundle):
     text = (bundle[0] / "formal_pass2.html").read_text(encoding="utf-8")
     assert '<section id="gate"' in text
@@ -225,6 +245,7 @@ def test_pass2_gate_import_lock_and_no_initial_case_display(bundle):
     assert "Pass 1 is locked" in text and "locked_pass1_export" in text
 
 
+@pytest.mark.local_artifacts
 def test_export_schemas_and_local_storage_namespaces(bundle):
     out = bundle[0]
     pass1 = (out / "formal_pass1.html").read_text(encoding="utf-8")
@@ -237,6 +258,7 @@ def test_export_schemas_and_local_storage_namespaces(bundle):
     assert "exploratory_review" in browse
 
 
+@pytest.mark.local_artifacts
 def test_browse_filters_are_complete(bundle):
     text = (bundle[0] / "browse_phase3c_noncorrect.html").read_text(encoding="utf-8")
     for identifier in ("f-outcome", "f-truth", "f-effect", "f-seen", "f-stratum", "f-model", "f-cluster", "f-compliance", "f-formal"):
@@ -245,6 +267,8 @@ def test_browse_filters_are_complete(bundle):
     assert "may unblind the formal audit" in text
 
 
+@pytest.mark.study_specific("reaction-error-audit")
+@pytest.mark.local_artifacts
 def test_dataset_digests_are_stable_and_distinct(bundle):
     bundles = bundle[1]
     assert len({data["dataset_digest"] for data in bundles.values()}) == 4
@@ -253,6 +277,8 @@ def test_dataset_digests_are_stable_and_distinct(bundle):
         assert data["dataset_digest"] == reviewer._digest(core)
 
 
+@pytest.mark.study_specific("reaction-error-audit")
+@pytest.mark.local_artifacts
 def test_generated_build_is_byte_deterministic(tmp_path):
     first, second = tmp_path / "first", tmp_path / "second"
     reviewer.build_bundle(first); reviewer.build_bundle(second)
@@ -261,9 +287,8 @@ def test_generated_build_is_byte_deterministic(tmp_path):
     }
 
 
-def test_reviewer_manifest_verification_is_read_only(tmp_path):
-    out = tmp_path / "manifested"
-    reviewer.build_twice(out)
+def test_reviewer_manifest_verification_is_read_only():
+    out = reviewer.OUT
     manifest = out / "artifact_manifest.json"
     before = manifest.read_bytes()
     assert reviewer.verify_manifest(out) == []
@@ -274,6 +299,7 @@ def test_frozen_prompt1_prompt2_and_prior_sources_unchanged():
     reviewer.verify_sources()
 
 
+@pytest.mark.local_artifacts
 def test_no_human_answers_prepopulated(bundle):
     for data in bundle[1].values():
         assert "reviews" not in data

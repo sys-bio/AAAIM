@@ -7,6 +7,9 @@ from benchmark.scripts import phase5_reporting as reporting
 from benchmark.scripts.phase5_robustness import ROOT, load, write
 
 
+pytestmark = pytest.mark.study_specific("robustness-validation")
+
+
 def cached_report_fixture(tmp_path, monkeypatch):
     out = tmp_path / "benchmark/phase5/validation"
     out.mkdir(parents=True)

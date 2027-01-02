@@ -100,9 +100,7 @@ def test_cache_key_invalidation():
     assert len(keys)==len(base) and pr.cache_key(base) not in keys
 
 
-def test_manifest_read_only_and_posix(monkeypatch):
-    tmp_path=pr.PHASE3_DIR/"_test_manifest"
-    tmp_path.mkdir(parents=True,exist_ok=True)
+def test_manifest_read_only_and_posix(monkeypatch, tmp_path):
     artifact=tmp_path/"x.json"; artifact.write_text("{}\n")
     monkeypatch.setattr(pr,"REPO_ROOT",tmp_path)
     from benchmark.scripts.phase3_common import write_artifact_manifest
@@ -111,4 +109,3 @@ def test_manifest_read_only_and_posix(monkeypatch):
     assert pr.verify_manifest(tmp_path)==[]
     assert before==(tmp_path/"artifact_manifest.json").read_bytes()
     payload=json.loads(before); assert len({x["path"] for x in payload["files"]})==payload["n_files"] and all("\\" not in x["path"] for x in payload["files"])
-    (tmp_path/"artifact_manifest.json").unlink(); artifact.unlink(); tmp_path.rmdir()

@@ -585,6 +585,7 @@ def test_main_dry_run_without_key(monkeypatch, tmp_path):
     assert plan["model"] == "gpt-5.6-terra"
 
 
+@pytest.mark.study_specific("prompt-pilot")
 @live_only
 def test_live_artifacts_select_exactly_nine_validation_prompts():
     sample = pd.read_csv(OUT_PILOT)
@@ -661,6 +662,8 @@ def test_validation_refuses_to_overwrite_smoke_dir(tmp_path):
         plan_run(cfg)
 
 
+@pytest.mark.study_specific("openai-validation-rescue")
+@pytest.mark.local_artifacts
 @live_only
 @response_cache_only
 def test_live_validation_plan_has_489_rows_and_reuses_smoke_cache():
@@ -739,6 +742,7 @@ def test_rescue_plan_refuses_to_overwrite_original_validation(tmp_path):
         plan_run(cfg)
 
 
+@pytest.mark.study_specific("openai-validation-rescue")
 @live_only
 def test_live_rescue_plan_selects_only_original_schema_invalid_keys(tmp_path):
     from benchmark.scripts.phase3_common import (

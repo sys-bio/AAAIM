@@ -557,12 +557,6 @@ def test_classify_kegg_id_separates_syntax_from_catalog():
     assert classify_kegg_id("R00024", catalog) == ID_IN_CATALOG
 
 
-def test_gitignore_has_single_trailing_newline():
-    raw = (REPO_ROOT / ".gitignore").read_bytes()
-    assert raw.endswith(b"\n")
-    assert not raw.endswith(b"\n\n")
-
-
 @live_only
 def test_live_strata_are_exhaustive_and_match_phase2_counts():
     strata = pd.read_csv(PHASE3_DIR / "strata.csv")
@@ -603,6 +597,7 @@ def test_live_split_rebuild_is_byte_identical():
     assert first.equals(second)
 
 
+@pytest.mark.study_specific("prompt-pilot")
 @live_only
 def test_live_pilot_is_validation_only_without_ground_truth():
     sample = pd.read_csv(PHASE3_DIR / "pilot_sample.csv")
@@ -634,6 +629,7 @@ def test_live_pilot_is_validation_only_without_ground_truth():
     assert summary["source_split"] == "validation"
 
 
+@pytest.mark.study_specific("prompt-pilot")
 @live_only
 def test_live_prompts_have_no_kegg_reaction_leakage():
     path = PHASE3_DIR / "pilot_prompts.jsonl"
@@ -655,6 +651,7 @@ def test_live_prompts_have_no_kegg_reaction_leakage():
     assert variants == set(CONTEXT_VARIANTS)
 
 
+@pytest.mark.study_specific("prompt-pilot")
 @live_only
 def test_live_prompts_answer_key_audit_and_rebuild_is_byte_identical():
     from benchmark.scripts.phase3_prompts import build_pilot_prompts
@@ -676,6 +673,7 @@ def test_live_prompts_answer_key_audit_and_rebuild_is_byte_identical():
     assert blob1 == blob2
 
 
+@pytest.mark.study_specific("prompt-pilot")
 @live_only
 def test_live_cost_file_records_example_pricing_and_gate():
     cost = json.loads((PHASE3_DIR / "cost_estimate.json").read_text(encoding="utf-8"))

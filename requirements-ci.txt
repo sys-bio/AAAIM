@@ -1,0 +1,5 @@
+-r requirements.txt
+# Reuse the exact dependencies for the offline SDK and LangChain parity checks.
+-r benchmark/requirements-phase3c.txt
+
+pytest==9.2.0

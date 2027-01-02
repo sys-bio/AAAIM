@@ -1,6 +1,9 @@
 name: Reaction regression
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -9,21 +12,62 @@ jobs:
   exchange-filter:
     name: Sink & Exchange (SSX) Filtering
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CUDA_VISIBLE_DEVICES: ""
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
       ANONYMIZED_TELEMETRY: "False"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-ci.txt
+            benchmark/requirements-phase3c.txt
       - name: Install CPU dependencies
         run: |
+          started=$SECONDS
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.7.1
-          python -m pip install -r requirements.txt pytest
-      - name: Run REG-001 and REG-002
-        run: python -m pytest -q tests/test_public_rrf_grounded.py -k "grounded_exchange_filter or grounded_biomass_filter"
+          python -m pip install -r requirements-ci.txt
+          echo "CPU dependency installation took $((SECONDS - started))s" >> "$GITHUB_STEP_SUMMARY"
+      - name: Run the offline CPU suite
+        env:
+          DISPATCHED: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -o pipefail
+          suite=()
+          if [[ "$DISPATCHED" == "true" ]]; then
+            suite=(--suite=extended -m 'not local_artifacts and not gpu')
+          fi
+          chmod -R a-w benchmark data
+          host_network_namespace=$(readlink /proc/self/ns/net)
+          # Isolate child processes and native sockets, then run pytest as the checkout owner.
+          sudo unshare --net -- bash -euc '
+            ip link set lo up
+            exec runuser -u "$1" -- env PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 \
+              OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 "LD_LIBRARY_PATH=$2" "AAAIM_HOST_NETWORK_NAMESPACE=$3" "${@:4}"
+          ' _ "$USER" "${LD_LIBRARY_PATH:-}" "$host_network_namespace" "$(command -v python)" -m pytest -ra -q -p no:cacheprovider \
+            --durations=10 --basetemp "$RUNNER_TEMP/aaaim-pytest" "${suite[@]}" \
+            | tee "$RUNNER_TEMP/aaaim-pytest.log"
+      - name: Report test results and verify tracked scientific files
+        if: always()
+        run: |
+          log="$RUNNER_TEMP/aaaim-pytest.log"
+          if [[ -f "$log" ]]; then
+            {
+              echo '### Offline test results'
+              echo
+              grep -E '^AAAIM suite |^=+.* in [0-9.]+s =+$' "$log" | sed 's/^/    /' || true
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          git diff --exit-code HEAD -- benchmark data

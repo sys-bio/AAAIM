@@ -401,6 +401,7 @@ def test_abstentions_and_zero_coverage_bootstrap_draws_are_explicit(tmp_path):
     assert report["paired_uncertainty"]["changes"]["selective_accuracy"]["defined_bootstrap_draws"] < 2000
 
 
+@pytest.mark.study_specific("robustness-validation")
 def test_real_326_unit_package_is_reproducible_without_network(tmp_path, monkeypatch):
     source = r.ROOT / "benchmark/phase5/validation/matched_prompt_v2"
     monkeypatch.setattr(socket, "socket", lambda *a, **k: pytest.fail("network during lock/dry-run"))

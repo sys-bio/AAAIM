@@ -4,9 +4,10 @@ import xml.etree.ElementTree as ET
 import libsbml
 import pytest
 
-from run import POLICIES
+from benchmark.phase3d.ec_eligibility.eligibility import (
+    POLICIES, eligible, minimal_claims, native_claims, q_claims, raw_cv,
+)
 from core.reaction.query_enrichment import ECClaim, ReactionContext
-from eligibility import eligible, minimal_claims, native_claims, q_claims, raw_cv
 
 
 @pytest.fixture

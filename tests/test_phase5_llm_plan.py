@@ -121,6 +121,8 @@ def real_context():
     return plan.read_context(source, root / "benchmark/phase5/validation")
 
 
+@pytest.mark.study_specific("robustness-validation")
+@pytest.mark.local_artifacts
 def test_real_original_clean_path_matches_all_163_captured_builder_digests(real_context):
     report = plan.clean_control(real_context)
     golden = plan.load(plan.ROOT / "benchmark/phase5/superseded/ea241ea/legacy_clean_request_spec_digests.json")
@@ -132,6 +134,8 @@ def test_real_original_clean_path_matches_all_163_captured_builder_digests(real_
     assert report["cases_with_equal_candidate_fields"]["trained_biencoder_rank"] == 162
 
 
+@pytest.mark.study_specific("robustness-validation")
+@pytest.mark.local_artifacts
 def test_real_clean_numerical_drift_is_reported_not_overwritten(real_context):
     report = plan.clean_control(real_context)
     assert report["cases_with_non_provenance_differences"] == ["P3P0096"]
@@ -146,6 +150,8 @@ def test_real_clean_numerical_drift_is_reported_not_overwritten(real_context):
     assert visible["fused_score"] == .020909832721
 
 
+@pytest.mark.study_specific("robustness-validation")
+@pytest.mark.local_artifacts
 def test_real_matched_clean_and_degraded_share_all_provider_settings(real_context):
     rows = plan.matched_requests(real_context)
     assert len(rows) == 326
@@ -176,6 +182,8 @@ def test_candidate_order_is_part_of_actual_provider_inputs():
     assert any(d["path"].endswith("kegg_id") and d["category"] == "biological_evidence" for d in diff["field_differences"])
 
 
+@pytest.mark.study_specific("robustness-validation")
+@pytest.mark.local_artifacts
 def test_gpt61_model_override_changes_only_model_and_preserves_strict_schema(real_context):
     requests = plan.matched_requests(real_context, model_override="gpt-6.1-terra")
     original = real_context["original"]
@@ -202,6 +210,8 @@ def test_gpt61_model_override_changes_only_model_and_preserves_strict_schema(rea
             k: v for k, v in degraded["payload"].items() if k != "input"}
 
 
+@pytest.mark.study_specific("robustness-validation")
+@pytest.mark.local_artifacts
 def test_real_generated_plans_keep_bodies_sidecars_and_manifests_consistent(real_context, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(plan, "read_context", lambda source, out: real_context)
     summary = plan.plan(tmp_path, tmp_path, "reproduced", publish_current=False)

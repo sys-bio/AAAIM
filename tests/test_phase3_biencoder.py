@@ -30,6 +30,7 @@ def _example(**updates):
     return value
 
 
+@pytest.mark.slow
 def test_training_population_is_frozen_train_only():
     rows = pb.load_training_rows()
     assert len(rows) == 3497
@@ -254,6 +255,7 @@ def test_manifest_verification_is_read_only_and_paths_are_posix(tmp_path, monkey
     assert len(paths) == len(set(paths)) and all("\\" not in path for path in paths)
 
 
+@pytest.mark.slow
 def test_loading_training_rows_does_not_mutate_frozen_artifacts():
     paths = [
         pb.REPO_ROOT / "benchmark" / "PHASE2_MANIFEST.json",

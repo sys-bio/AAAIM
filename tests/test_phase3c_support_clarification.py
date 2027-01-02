@@ -1,7 +1,12 @@
 """Correctness and task-specific evidence compliance are separate endpoints."""
+import pytest
+
 import json
 
 from benchmark.scripts import phase3c_support_clarification as clarification
+
+
+pytestmark = pytest.mark.study_specific("grounded-validation-163")
 
 
 def row(**changes):
